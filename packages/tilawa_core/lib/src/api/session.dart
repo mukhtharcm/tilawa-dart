@@ -16,7 +16,8 @@ import '../runtime/ort_backend.dart';
 
 /// Pluggable mistake checker interface for [TilawaSession].
 abstract interface class SessionChecker {
-  List<CheckerEvent> push(PhonemeEvidence evidence, List<EngineEvent> positionEvents);
+  List<CheckerEvent> push(
+      PhonemeEvidence evidence, List<EngineEvent> positionEvents);
   List<CheckerEvent> end([List<EngineEvent> positionEvents = const []]);
   List<CheckerEvent> mistakes();
   List<DurationRatio> durations();
@@ -27,11 +28,13 @@ class _DefaultSessionChecker implements SessionChecker {
   _DefaultSessionChecker(this._inner);
 
   @override
-  List<CheckerEvent> push(PhonemeEvidence evidence, List<EngineEvent> positionEvents) =>
+  List<CheckerEvent> push(
+          PhonemeEvidence evidence, List<EngineEvent> positionEvents) =>
       _inner.push(evidence, positionEvents);
 
   @override
-  List<CheckerEvent> end([List<EngineEvent> positionEvents = const []]) => _inner.end(positionEvents);
+  List<CheckerEvent> end([List<EngineEvent> positionEvents = const []]) =>
+      _inner.end(positionEvents);
 
   @override
   List<CheckerEvent> mistakes() => _inner.mistakes();
@@ -55,7 +58,8 @@ SessionChecker defaultCheckerFactory(
   SessionPolicy policy = const SessionPolicy(),
 }) {
   final confirm = switch (policy.confirm) {
-    ConfirmAfterDelay(:final delay) => CheckerConfirmDelay(delay.inMilliseconds),
+    ConfirmAfterDelay(:final delay) =>
+      CheckerConfirmDelay(delay.inMilliseconds),
     ConfirmAfterNextWord() => const CheckerConfirmNextWord(),
   };
   return _DefaultSessionChecker(
@@ -217,7 +221,8 @@ class EvidenceGrid {
       final n = _held.indexWhere((p) => _cellOf(p.start) > c);
       if (n < 0 && !(decoded != null && _cellOf(decoded) > c)) break;
       final end = (((c + 1) * cellMs) / _frameMs).ceil();
-      out.add(_cut(n < 0 ? _held.length : n, n < 0 ? end : _held[n].start, decodedTo: end));
+      out.add(_cut(n < 0 ? _held.length : n, n < 0 ? end : _held[n].start,
+          decodedTo: end));
     }
     return out;
   }
@@ -244,7 +249,8 @@ class TilawaSession {
   final TilawaListener? _listener;
   final EvidenceGrid _cells;
 
-  final StreamController<EngineEvent> _events = StreamController<EngineEvent>.broadcast();
+  final StreamController<EngineEvent> _events =
+      StreamController<EngineEvent>.broadcast();
   final List<PhonemeEvidence> _recorded = [];
   SessionState _state = SessionState.active;
   Future<void> _queue = Future<void>.value();
@@ -308,7 +314,8 @@ class TilawaSession {
   Future<List<EngineEvent>> pushAudio(Float32List samples, {int? sampleRate}) {
     final listener = _listener;
     if (listener == null) {
-      throw StateError('Session has no audio listener backend; use pushEvidence() instead');
+      throw StateError(
+          'Session has no audio listener backend; use pushEvidence() instead');
     }
     if (_state != SessionState.active) {
       return Future.error(StateError('Session is $_state'));
@@ -375,7 +382,8 @@ class TilawaSession {
 
   List<DurationRatio> durations() => _checker?.durations() ?? const [];
 
-  List<PhonemeEvidence> evidence() => recordEvidence ? List.unmodifiable(_recorded) : const [];
+  List<PhonemeEvidence> evidence() =>
+      recordEvidence ? List.unmodifiable(_recorded) : const [];
 
   Future<void> dispose() async {
     if (_state == SessionState.disposed) return;
@@ -405,11 +413,14 @@ class TilawaEngine {
     this.recordEvidence = false,
     String? tier,
     String? modelRelease,
-  })  : checkerFactory = checkerFactory ?? (enableChecker ? defaultCheckerFactory : null),
+  })  : checkerFactory =
+            checkerFactory ?? (enableChecker ? defaultCheckerFactory : null),
         capabilities = CapabilityEvent.forSupported(
           modelVersion: manifest.id,
           referenceVersion: reference.version,
-          supportedClasses: (checkerFactory != null || enableChecker) ? manifest.supported : const [],
+          supportedClasses: (checkerFactory != null || enableChecker)
+              ? manifest.supported
+              : const [],
           sdkVersion: '0.2.0',
           modelRelease: modelRelease,
           modelSha256: manifest.sha256.isEmpty ? null : manifest.sha256,
@@ -425,10 +436,12 @@ class TilawaEngine {
 
   DeclaredPassage _declare(MemorizationPassage p) {
     final firstWords = reference.words
-        .where((w) => w.surah == p.surah && w.ayah == p.fromAyah && w.end > w.start)
+        .where((w) =>
+            w.surah == p.surah && w.ayah == p.fromAyah && w.end > w.start)
         .toList();
     final lastWords = reference.words
-        .where((w) => w.surah == p.surah && w.ayah == p.toAyah && w.end > w.start)
+        .where(
+            (w) => w.surah == p.surah && w.ayah == p.toAyah && w.end > w.start)
         .toList();
     if (firstWords.isEmpty || lastWords.isEmpty || p.toAyah < p.fromAyah) {
       throw RangeError('No passage ${p.surah}:${p.fromAyah}-${p.toAyah}');
@@ -442,7 +455,8 @@ class TilawaEngine {
     );
   }
 
-  TilawaSession _start(String mode, DeclaredPassage? passage, SessionPolicy policy) {
+  TilawaSession _start(
+      String mode, DeclaredPassage? passage, SessionPolicy policy) {
     final range = passage == null ? null : (from: passage.from, to: passage.to);
     final tracker = Tracker(
       reference,
@@ -481,7 +495,8 @@ class TilawaEngine {
   }
 
   /// Starts a free-recitation session searching the entire Quran.
-  TilawaSession startFreeRecitation([SessionPolicy policy = const SessionPolicy()]) =>
+  TilawaSession startFreeRecitation(
+          [SessionPolicy policy = const SessionPolicy()]) =>
       _start('free', null, policy);
 
   /// Starts a memorization session scoped to [passage].

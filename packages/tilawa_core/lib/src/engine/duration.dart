@@ -103,7 +103,9 @@ class DelayedDurations {
 
   void add(DurationSite site) {
     final key = '${site.ref}@${site.from}';
-    if (_done.contains(key) || _pending.containsKey(key) || site.to <= site.from) return;
+    if (_done.contains(key) ||
+        _pending.containsKey(key) ||
+        site.to <= site.from) return;
     _pending[key] = site;
   }
 

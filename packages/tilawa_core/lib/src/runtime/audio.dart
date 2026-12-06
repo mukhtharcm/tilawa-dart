@@ -56,7 +56,8 @@ class VadOptions {
   final double marginDb;
   final int hangMs;
   final int preRollMs;
-  const VadOptions({this.marginDb = 12.0, this.hangMs = 4000, this.preRollMs = 300});
+  const VadOptions(
+      {this.marginDb = 12.0, this.hangMs = 4000, this.preRollMs = 300});
 }
 
 /// Adaptive-floor energy VAD on 16 kHz audio in 20 ms (320-sample) frames.
@@ -152,14 +153,17 @@ Float32List pcm16ToFloat(Uint8List bytes) {
       rate = bd.getUint32(p + 12, Endian.little);
       bits = bd.getUint16(p + 22, Endian.little);
     } else if (id == 'data') {
-      if (bits != 16) throw UnsupportedError('Only 16-bit PCM WAV is supported (got $bits-bit)');
+      if (bits != 16)
+        throw UnsupportedError(
+            'Only 16-bit PCM WAV is supported (got $bits-bit)');
       final end = (p + 8 + size) > bytes.length ? bytes.length : p + 8 + size;
       final frames = (end - p - 8) ~/ (2 * channels);
       final out = Float32List(frames);
       for (var i = 0; i < frames; i++) {
         var s = 0.0;
         for (var c = 0; c < channels; c++) {
-          s += bd.getInt16(p + 8 + (i * channels + c) * 2, Endian.little) / 32768.0;
+          s += bd.getInt16(p + 8 + (i * channels + c) * 2, Endian.little) /
+              32768.0;
         }
         out[i] = s / channels;
       }

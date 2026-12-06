@@ -175,7 +175,8 @@ class TilawaListener {
     return out;
   }
 
-  Future<void> _collectHeads(Map<String, OrtTensorHandle> out, int n, int at) async {
+  Future<void> _collectHeads(
+      Map<String, OrtTensorHandle> out, int n, int at) async {
     final vocab = manifest.vocabSize;
 
     Future<List<double>?> readRows(
@@ -262,7 +263,8 @@ class TilawaListener {
     }
 
     final oldStates = await _ensureStates();
-    final xTensor = await backend.createFloat32Tensor(xData, [1, m.window, mels]);
+    final xTensor =
+        await backend.createFloat32Tensor(xData, [1, m.window, mels]);
     final feeds = <String, OrtTensorHandle>{'x': xTensor, ...oldStates};
 
     Map<String, OrtTensorHandle> out;
@@ -279,7 +281,8 @@ class TilawaListener {
       final outName = 'new_${s.name}';
       final h = out[outName];
       if (h == null) {
-        throw StateError('ONNX model did not return expected state output "$outName"');
+        throw StateError(
+            'ONNX model did not return expected state output "$outName"');
       }
       nextStates[s.name] = h;
       stateOutputNames.add(outName);
@@ -325,7 +328,9 @@ class TilawaListener {
           );
         } else if (!(id != 0 && id == _prev && _carried)) {
           if (_open != null) _done.add(_open!);
-          _open = id != 0 ? DecodedPhoneme(m.tokens[id - 1], frame, frame, _round4(p)) : null;
+          _open = id != 0
+              ? DecodedPhoneme(m.tokens[id - 1], frame, frame, _round4(p))
+              : null;
           _carried = false;
         }
         if (id != _prev) _carried = false;
@@ -390,11 +395,13 @@ class TilawaListener {
     );
   }
 
-  static int _outputsFor(int fbankFrames) => (((fbankFrames - 7) ~/ 2) + 1) ~/ 2;
+  static int _outputsFor(int fbankFrames) =>
+      (((fbankFrames - 7) ~/ 2) + 1) ~/ 2;
 
   Future<void> _drain() async {
     while (_feats.length - _consumed >= manifest.window) {
-      await _step(_feats.sublist(_consumed, _consumed + manifest.window), 1 << 30);
+      await _step(
+          _feats.sublist(_consumed, _consumed + manifest.window), 1 << 30);
       _consumed += manifest.shift;
     }
     if (_consumed > 4 * manifest.window) {
@@ -438,12 +445,14 @@ class TilawaListener {
       }
     }
     final total = _outputsFor(_fbankFrames);
-    final pad = Float32List(manifest.fbank.mels)..fillRange(0, manifest.fbank.mels, manifest.fbank.padValue);
+    final pad = Float32List(manifest.fbank.mels)
+      ..fillRange(0, manifest.fbank.mels, manifest.fbank.padValue);
     while (_outFrames < total) {
       while (_feats.length - _consumed < manifest.window) {
         _feats.add(pad);
       }
-      await _step(_feats.sublist(_consumed, _consumed + manifest.window), total - _outFrames);
+      await _step(_feats.sublist(_consumed, _consumed + manifest.window),
+          total - _outFrames);
       _consumed += manifest.shift;
     }
     return _flush(true);

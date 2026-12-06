@@ -13,7 +13,10 @@ class WordRef {
 
   @override
   bool operator ==(Object other) =>
-      other is WordRef && other.surah == surah && other.ayah == ayah && other.word == word;
+      other is WordRef &&
+      other.surah == surah &&
+      other.ayah == ayah &&
+      other.word == word;
 
   @override
   int get hashCode => Object.hash(surah, ayah, word);
@@ -37,12 +40,14 @@ class WordSpan {
   const WordSpan(this.start, this.end);
 
   @override
-  bool operator ==(Object other) => other is WordSpan && other.start == start && other.end == end;
+  bool operator ==(Object other) =>
+      other is WordSpan && other.start == start && other.end == end;
 
   @override
   int get hashCode => Object.hash(start, end);
 
-  Map<String, dynamic> toJson() => {'start': start.toJson(), 'end': end.toJson()};
+  Map<String, dynamic> toJson() =>
+      {'start': start.toJson(), 'end': end.toJson()};
 
   factory WordSpan.fromJson(Map<String, dynamic> j) => WordSpan(
         WordRef.fromJson(j['start'] as Map<String, dynamic>),
@@ -172,14 +177,21 @@ class PositionEvent extends EngineEvent {
       PositionEvent(
         timeMs: timeMs ?? this.timeMs,
         referenceVersion: referenceVersion,
-        expected: identical(expected, _keep) ? this.expected : expected as WordRef?,
+        expected:
+            identical(expected, _keep) ? this.expected : expected as WordRef?,
         observed: observed ?? this.observed,
         state: state ?? this.state,
         holdStart: holdStart ?? this.holdStart,
-        relocated: identical(relocated, _keep) ? this.relocated : relocated as Relocation?,
+        relocated: identical(relocated, _keep)
+            ? this.relocated
+            : relocated as Relocation?,
         spanHold: spanHold ?? this.spanHold,
-        withdrawn: identical(withdrawn, _keep) ? this.withdrawn : withdrawn as List<WordRef>?,
-        hypotheses: identical(hypotheses, _keep) ? this.hypotheses : hypotheses as List<PositionCandidate>?,
+        withdrawn: identical(withdrawn, _keep)
+            ? this.withdrawn
+            : withdrawn as List<WordRef>?,
+        hypotheses: identical(hypotheses, _keep)
+            ? this.hypotheses
+            : hypotheses as List<PositionCandidate>?,
       );
 
   @override
@@ -194,8 +206,10 @@ class PositionEvent extends EngineEvent {
         if (holdStart) 'hold': 'start',
         if (relocated != null) 'relocated': relocated!.toJson(),
         if (spanHold) 'spanHold': true,
-        if (withdrawn != null) 'withdrawn': [for (final w in withdrawn!) w.toJson()],
-        if (hypotheses != null) 'hypotheses': [for (final h in hypotheses!) h.toJson()],
+        if (withdrawn != null)
+          'withdrawn': [for (final w in withdrawn!) w.toJson()],
+        if (hypotheses != null)
+          'hypotheses': [for (final h in hypotheses!) h.toJson()],
       };
 
   /// Canonical JSON without `spanHold` / `timeMs` / `trace`, matching upstream tracker's `unchanged` check.
@@ -294,8 +308,14 @@ class CapabilityEvent extends EngineEvent {
     return CapabilityEvent(
       modelVersion: modelVersion,
       referenceVersion: referenceVersion,
-      supported: [for (final c in allErrorClasses) if (s.contains(c)) c],
-      unsupported: [for (final c in allErrorClasses) if (!s.contains(c)) c],
+      supported: [
+        for (final c in allErrorClasses)
+          if (s.contains(c)) c
+      ],
+      unsupported: [
+        for (final c in allErrorClasses)
+          if (!s.contains(c)) c
+      ],
       sdkVersion: sdkVersion,
       modelRelease: modelRelease,
       modelSha256: modelSha256,

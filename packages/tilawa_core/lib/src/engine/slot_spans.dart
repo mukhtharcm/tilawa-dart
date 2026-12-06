@@ -11,7 +11,8 @@ class SlotSpan {
   final int length;
   final List<int> slots;
 
-  const SlotSpan({required this.starts, required this.length, required this.slots});
+  const SlotSpan(
+      {required this.starts, required this.length, required this.slots});
 }
 
 final Expando<List<SlotSpan>> _cache = Expando<List<SlotSpan>>('slotSpans');
@@ -38,7 +39,8 @@ List<int>? _compat(List<_Ayah> ayahs, int i, int j) {
 }
 
 bool _consecutive(List<_Ayah> ayahs, int prev, int next) {
-  if (prev < 0 || next < 0 || prev >= ayahs.length || next >= ayahs.length) return false;
+  if (prev < 0 || next < 0 || prev >= ayahs.length || next >= ayahs.length)
+    return false;
   final a = ayahs[prev];
   final b = ayahs[next];
   return a.surah == b.surah && b.ayah == a.ayah + 1;
@@ -49,7 +51,8 @@ String spanId(SlotSpan span) => '${span.starts.join(",")}:${span.length}';
 SlotSpan? longestSpanAt(List<SlotSpan> spans, int word) {
   SlotSpan? best;
   for (final span in spans) {
-    if (!span.starts.any((st) => word >= st && word < st + span.length)) continue;
+    if (!span.starts.any((st) => word >= st && word < st + span.length))
+      continue;
     if (best == null || span.length > best.length) best = span;
   }
   return best;
@@ -70,7 +73,9 @@ List<SlotSpan> slotSpans(ReferenceIndex index) {
   for (var i = 0; i < index.words.length;) {
     final w = index.words[i];
     var j = i + 1;
-    while (j < index.words.length && index.words[j].surah == w.surah && index.words[j].ayah == w.ayah) {
+    while (j < index.words.length &&
+        index.words[j].surah == w.surah &&
+        index.words[j].ayah == w.ayah) {
       j++;
     }
     final sk = <String>[
@@ -85,7 +90,8 @@ List<SlotSpan> slotSpans(ReferenceIndex index) {
   for (var i = 0; i < ayahs.length; i++) {
     final a = ayahs[i];
     for (var k = 0; k < a.n; k++) {
-      final key = '${a.n}\x00$k\x00${a.sk.sublist(0, k).join("\x00")}\x00${a.sk.sublist(k + 1).join("\x00")}';
+      final key =
+          '${a.n}\x00$k\x00${a.sk.sublist(0, k).join("\x00")}\x00${a.sk.sublist(k + 1).join("\x00")}';
       (groups[key] ??= <int>[]).add(i);
     }
   }
@@ -113,7 +119,9 @@ List<SlotSpan> slotSpans(ReferenceIndex index) {
         var jj = j;
         var ayahsN = 0;
         while (ii < ayahs.length && jj < ayahs.length) {
-          if (ayahsN > 0 && (!_consecutive(ayahs, ii - 1, ii) || !_consecutive(ayahs, jj - 1, jj))) {
+          if (ayahsN > 0 &&
+              (!_consecutive(ayahs, ii - 1, ii) ||
+                  !_consecutive(ayahs, jj - 1, jj))) {
             break;
           }
           final d = _compat(ayahs, ii, jj);
@@ -139,7 +147,9 @@ List<SlotSpan> slotSpans(ReferenceIndex index) {
   return out;
 }
 
-({double edits, int phones, int end})? wordSubstringCost(String word, String heard, {bool tail = false}) {
+({double edits, int phones, int end})? wordSubstringCost(
+    String word, String heard,
+    {bool tail = false}) {
   if (word.isEmpty || heard.isEmpty) return null;
   final n = word.length;
   final m = heard.length;
@@ -194,7 +204,12 @@ ContinuationPick? continuationDecision(
     if (c.phonemes.isEmpty) return null;
     final fit = wordSubstringCost(c.phonemes, heard, tail: true);
     if (fit == null) return null;
-    scored.add((id: c.id, edits: fit.edits, phones: fit.phones, per: fit.edits / c.phonemes.length));
+    scored.add((
+      id: c.id,
+      edits: fit.edits,
+      phones: fit.phones,
+      per: fit.edits / c.phonemes.length
+    ));
   }
   final curList = scored.where((s) => s.id == current);
   if (curList.isEmpty) return null;
@@ -203,7 +218,8 @@ ContinuationPick? continuationDecision(
           ({int id, double edits, int phones, double per}) b) =>
       a.edits + margin(math.max(1, a.phones)) <= b.edits;
 
-  if (cur.per <= maxCost && scored.every((s) => s.id == current || !beats(s, cur))) {
+  if (cur.per <= maxCost &&
+      scored.every((s) => s.id == current || !beats(s, cur))) {
     return ContinuationPick(current, cur.edits, cur.phones);
   }
   final winners = scored
@@ -214,7 +230,8 @@ ContinuationPick? continuationDecision(
           scored.every((o) => o.id == s.id || beats(s, o)))
       .toList();
   if (cur.per > maxCost && winners.length == 1) {
-    return ContinuationPick(winners.first.id, winners.first.edits, winners.first.phones);
+    return ContinuationPick(
+        winners.first.id, winners.first.edits, winners.first.phones);
   }
   return null;
 }

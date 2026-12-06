@@ -69,17 +69,20 @@ double? seamInsertionMarginal(
     if (seen.add(key)) arcs.add(_Arc(src, dst, cost, insertion));
   }
 
-  void connect(List<int> sources, List<int> first, {double cost = 0.0, bool insertion = false, bool repeat = false}) {
+  void connect(List<int> sources, List<int> first,
+      {double cost = 0.0, bool insertion = false, bool repeat = false}) {
     for (final src in sources) {
       for (final dst in first) {
-        if (src != dst && (repeat || labels[src] == 0 || labels[src] != labels[dst])) {
+        if (src != dst &&
+            (repeat || labels[src] == 0 || labels[src] != labels[dst])) {
           arc(src, dst, cost, insertion);
         }
       }
     }
   }
 
-  _Word word(List<List<int>> forms, List<int> sources, {bool inserted = false}) {
+  _Word word(List<List<int>> forms, List<int> sources,
+      {bool inserted = false}) {
     final blank = state(0);
     final first = <int>[];
     final last = <int>[];
@@ -104,7 +107,8 @@ double? seamInsertionMarginal(
       last.add(prev);
       arc(prev, blank);
     }
-    connect(sources, first, cost: inserted ? insertionCost : 0.0, insertion: inserted);
+    connect(sources, first,
+        cost: inserted ? insertionCost : 0.0, insertion: inserted);
     if (repeats) connect([...last, blank], first, repeat: true);
     return _Word(first, last, blank);
   }
@@ -133,7 +137,9 @@ double? seamInsertionMarginal(
 
   final sLen = labels.length;
   final tLen = to - from;
-  final alpha = <Float64List>[Float64List(sLen)..fillRange(0, sLen, double.negativeInfinity)];
+  final alpha = <Float64List>[
+    Float64List(sLen)..fillRange(0, sLen, double.negativeInfinity)
+  ];
   alpha[0][0] = 0.0;
   for (var t = 0; t < tLen; t++) {
     final prev = alpha[t];
@@ -143,7 +149,8 @@ double? seamInsertionMarginal(
       if (p >= row.length) return null;
     }
     for (final a in arcs) {
-      next[a.dst] = _add(next[a.dst], prev[a.src] - a.cost + row[labels[a.dst]]);
+      next[a.dst] =
+          _add(next[a.dst], prev[a.src] - a.cost + row[labels[a.dst]]);
     }
     alpha.add(next);
   }

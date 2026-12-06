@@ -6,9 +6,12 @@ import 'package:test/test.dart';
 import 'package:tilawa_core/tilawa_core.dart';
 
 void main() {
-  test('TilawaModelStore handles mirror fallback, Range resume, sha256 verification, and legacy v1 cleanup', () async {
+  test(
+      'TilawaModelStore handles mirror fallback, Range resume, sha256 verification, and legacy v1 cleanup',
+      () async {
     final tmp = await Directory.systemTemp.createTemp('tilawa_store_test_');
-    final payload = Uint8List.fromList(List<int>.generate(4096, (i) => (i * 31 + 7) & 0xff));
+    final payload = Uint8List.fromList(
+        List<int>.generate(4096, (i) => (i * 31 + 7) & 0xff));
     final expectedSha = sha256.convert(payload).toString();
 
     var brokenHits = 0;
@@ -58,10 +61,12 @@ void main() {
       );
 
       // Seed legacy v1 cache directory and a partial `.part` file to verify resume + cleanup.
-      final legacyLite = Directory('${tmp.path}/tilawa/lite')..createSync(recursive: true);
-      File('${legacyLite.path}/model.int8.onnx').writeAsBytesSync([1, 2, 3]);
-      final partFile = File('${tmp.path}/tilawa/${spec.cacheKey}/${spec.manifest.file}.part')
+      final legacyLite = Directory('${tmp.path}/tilawa/lite')
         ..createSync(recursive: true);
+      File('${legacyLite.path}/model.int8.onnx').writeAsBytesSync([1, 2, 3]);
+      final partFile =
+          File('${tmp.path}/tilawa/${spec.cacheKey}/${spec.manifest.file}.part')
+            ..createSync(recursive: true);
       partFile.writeAsBytesSync(payload.sublist(0, 1024));
 
       final store = TilawaModelStore(tmp);
@@ -72,7 +77,13 @@ void main() {
       expect(modelFile.lengthSync(), payload.length);
       expect(brokenHits, 1);
       expect(resumeHits, 1);
-      expect(progress.map((p) => p.phase), containsAll([ModelSetupPhase.downloading, ModelSetupPhase.verifying, ModelSetupPhase.ready]));
+      expect(
+          progress.map((p) => p.phase),
+          containsAll([
+            ModelSetupPhase.downloading,
+            ModelSetupPhase.verifying,
+            ModelSetupPhase.ready
+          ]));
       expect(progress.last.received, payload.length);
       expect(legacyLite.existsSync(), isFalse);
       expect(store.cached(spec)?.path, modelFile.path);

@@ -194,8 +194,24 @@ const Map<String, String> _manner = {
 
 const Set<String> _pauseToken = {'\u06dc', '\u0619'};
 const int _suffixHoldMs = (1 + 2) * 2 * 40;
-const Set<String> _waqfEdge = {'\u06e6', '\u06e5', '\u06ba', '\u06fe', '\u0687', '\u06dc', '\u0619'};
-const Set<String> _vowelSet = {'\u064e', '\u064f', '\u0650', '\u0627', '\u06e6', '\u06e5', '\u06ea'};
+const Set<String> _waqfEdge = {
+  '\u06e6',
+  '\u06e5',
+  '\u06ba',
+  '\u06fe',
+  '\u0687',
+  '\u06dc',
+  '\u0619'
+};
+const Set<String> _vowelSet = {
+  '\u064e',
+  '\u064f',
+  '\u0650',
+  '\u0627',
+  '\u06e6',
+  '\u06e5',
+  '\u06ea'
+};
 
 const double _inf = double.infinity;
 const int _opStart = 0;
@@ -233,7 +249,8 @@ class _Step {
         obs = -1,
         at = -1;
 
-  bool get hasObs => op == _StepKind.diag || op == _StepKind.ins || op == _StepKind.lead;
+  bool get hasObs =>
+      op == _StepKind.diag || op == _StepKind.ins || op == _StepKind.lead;
   bool get hasRef => op == _StepKind.diag || op == _StepKind.del;
 }
 
@@ -276,7 +293,8 @@ class _PhraseSpec {
   final String written;
   final String alt;
   final double need;
-  const _PhraseSpec({required this.written, required this.alt, required this.need});
+  const _PhraseSpec(
+      {required this.written, required this.alt, required this.need});
 }
 
 class _Issue {
@@ -473,7 +491,8 @@ class Checker {
   late final List<ReferenceWord> _words;
   late final LexicalWords _lexical;
   final Map<String, double> _insertionEvidence = {};
-  final Map<String, ({int until, ({int from, int to, String said})? span})> _seamExcisionCache = {};
+  final Map<String, ({int until, ({int from, int to, String said})? span})>
+      _seamExcisionCache = {};
   late final Map<int, List<ParallelPath>> _parallels;
   late final MaddSites _madd;
   late final Map<int, List<String>> _formulas;
@@ -543,7 +562,9 @@ class Checker {
     _inventory = _index.tokens.toList();
     _boundaryToken = _index.boundary;
     _boundaryId = _boundaryToken == null ? null : _tokenId[_boundaryToken];
-    _frames = _policy.localWindow ? PosteriorFrames(_index.tokens.length, boundaryId: _boundaryId) : null;
+    _frames = _policy.localWindow
+        ? PosteriorFrames(_index.tokens.length, boundaryId: _boundaryId)
+        : null;
     _supportMargin = _policy.localWindowNats ?? _support;
 
     final v2 = _options.v2;
@@ -589,13 +610,16 @@ class Checker {
 
     final fatiha = _words.where((w) => w.surah == 1 && w.ayah == 1).toList();
     _phrases = [
-      for (final ph in _options.phrases) normalizePhonemesForReference(ph.p, _index),
-      if (fatiha.isNotEmpty) _ref.substring(fatiha.first.start, fatiha.last.end),
+      for (final ph in _options.phrases)
+        normalizePhonemesForReference(ph.p, _index),
+      if (fatiha.isNotEmpty)
+        _ref.substring(fatiha.first.start, fatiha.last.end),
     ];
 
     _latched = _options.passage == null;
     if (_options.passage != null) {
-      _passage = _PassageRange(_wordIndex(_options.passage!.from), _wordIndex(_options.passage!.to));
+      _passage = _PassageRange(
+          _wordIndex(_options.passage!.from), _wordIndex(_options.passage!.to));
     }
     _declared = _passage != null;
 
@@ -624,7 +648,8 @@ class Checker {
     }
   }
 
-  bool get _gatingOn => _gating.enabled == true || (_gating.enabled == null && _heads.hasAny);
+  bool get _gatingOn =>
+      _gating.enabled == true || (_gating.enabled == null && _heads.hasAny);
   bool get _verifySkips => _verifySkipsOpt ?? (_v3 || _heads.hasAny);
 
   String _insertionKey(WordRef word, String observed, int from, int to) =>
@@ -646,14 +671,16 @@ class Checker {
     return k;
   }
 
-  int _wordIndex(WordRef r) =>
-      _words.indexWhere((w) => w.surah == r.surah && w.ayah == r.ayah && w.word == r.word);
+  int _wordIndex(WordRef r) => _words.indexWhere(
+      (w) => w.surah == r.surah && w.ayah == r.ayah && w.word == r.word);
 
-  WordRef _toRef(int i) => WordRef(_words[i].surah, _words[i].ayah, _words[i].word);
+  WordRef _toRef(int i) =>
+      WordRef(_words[i].surah, _words[i].ayah, _words[i].word);
 
   bool _offPassage(int wi) =>
       _passage != null &&
-      (_ayahOf[wi] < _ayahOf[_passage!.from] - 1 || _ayahOf[wi] > _ayahOf[_passage!.to] + 1);
+      (_ayahOf[wi] < _ayahOf[_passage!.from] - 1 ||
+          _ayahOf[wi] > _ayahOf[_passage!.to] + 1);
 
   bool _fitsPassage(int from, int to) {
     final text = _ref.substring(_words[from].start, _words[to].end);
@@ -672,7 +699,10 @@ class Checker {
     var a = _obs[prev].end + 1;
     final b = _obs[prev + 1].start;
     final fr = _frames;
-    if (fr != null && fr.startFrame >= 0 && a >= fr.startFrame && b <= fr.endFrame) {
+    if (fr != null &&
+        fr.startFrame >= 0 &&
+        a >= fr.startFrame &&
+        b <= fr.endFrame) {
       final id = _tokenId[_obs[prev].p];
       if (id != null && id != 0) {
         while (a < b) {
@@ -687,7 +717,8 @@ class Checker {
       }
     }
     if (b - a < minGapFrames(_frameMs)) return false;
-    if (fr == null || fr.startFrame < 0 || a < fr.startFrame || b > fr.endFrame) return true;
+    if (fr == null || fr.startFrame < 0 || a < fr.startFrame || b > fr.endFrame)
+      return true;
     final owns = math.log(0.5);
     for (var f = a; f < b; f++) {
       if (fr.row(f)[0] < owns) return false;
@@ -712,7 +743,10 @@ class Checker {
       final hamza = _words[next].start;
       final consObs = exact[cons];
       final hamzaObs = exact[hamza];
-      if (cons < _words[wi].start || consObs == null || hamzaObs == null || hamzaObs <= consObs) continue;
+      if (cons < _words[wi].start ||
+          consObs == null ||
+          hamzaObs == null ||
+          hamzaObs <= consObs) continue;
       final span = _obs[hamzaObs].start - _obs[consObs].start;
       if (span <= 0) continue;
       var pause = false;
@@ -722,9 +756,11 @@ class Checker {
       var matched = false;
       if (!pause) {
         for (final s in aligned) {
-          if (s.op != _StepKind.diag || s.obs <= consObs || s.obs >= hamzaObs) continue;
+          if (s.op != _StepKind.diag || s.obs <= consObs || s.obs >= hamzaObs)
+            continue;
           if (s.ref < _words[wi].start || s.ref >= _words[wi].end) continue;
-          if (_ref[s.ref] == _obs[s.obs].p && isMaddLetter(_ref[s.ref])) matched = true;
+          if (_ref[s.ref] == _obs[s.obs].p && isMaddLetter(_ref[s.ref]))
+            matched = true;
         }
       }
       out.add(_MaddHit(
@@ -740,20 +776,31 @@ class Checker {
     return out;
   }
 
-  ({List<_MaddHit> flags, List<({int frame, int span})> baseline}) _maddNow(List<_Step> aligned) {
+  ({List<_MaddHit> flags, List<({int frame, int span})> baseline}) _maddNow(
+      List<_Step> aligned) {
     final hits = _measureMadd(aligned);
     mergeSort(hits, compare: (a, b) => a.frame - b.frame);
-    final baseline = [for (final p in _pastMadd) (frame: p.frame, span: p.span)];
+    final baseline = [
+      for (final p in _pastMadd) (frame: p.frame, span: p.span)
+    ];
     final flags = <_MaddHit>[];
     for (final m in hits) {
-      final earlier = [for (final b in baseline) if (b.frame < m.frame) b];
+      final earlier = [
+        for (final b in baseline)
+          if (b.frame < m.frame) b
+      ];
       var minSpan = 1 << 30;
       for (final b in earlier) {
         if (b.span < minSpan) minSpan = b.span;
       }
-      if (_madd.drops.containsKey(m.word) && !m.pause && earlier.isNotEmpty && m.span < minSpan) {
+      if (_madd.drops.containsKey(m.word) &&
+          !m.pause &&
+          earlier.isNotEmpty &&
+          m.span < minSpan) {
         flags.add(m);
-      } else if (m.matched && !m.pause && !baseline.any((b) => b.frame == m.frame)) {
+      } else if (m.matched &&
+          !m.pause &&
+          !baseline.any((b) => b.frame == m.frame)) {
         baseline.add((frame: m.frame, span: m.span));
       }
     }
@@ -772,8 +819,11 @@ class Checker {
       state: state,
       errorClass: issue.cls,
       location: _toRef(issue.word),
-      expected: _ref.substring(_words[issue.word].start, _words[issue.last].end),
-      observed: issue.heardUnion != null ? issue.heardUnion!.observed : issue.observed,
+      expected:
+          _ref.substring(_words[issue.word].start, _words[issue.last].end),
+      observed: issue.heardUnion != null
+          ? issue.heardUnion!.observed
+          : issue.observed,
       confidence: conf,
       occurrence: _occurrencesOn ? (o.occurrence ?? _occurrence) : null,
       due: o.due && state == 'suspected',
@@ -786,9 +836,13 @@ class Checker {
     final from = math.max(0, math.min(issue.obsFrom, _obs.length - 1));
     final to = math.min(_obs.length, math.max(issue.obsTo, from + 1));
     final loIdx =
-        (issue.cls == 'omitted_word' || issue.cls == 'skipped_passage') ? math.max(0, from - 3) : from;
+        (issue.cls == 'omitted_word' || issue.cls == 'skipped_passage')
+            ? math.max(0, from - 3)
+            : from;
     final hiIdx =
-        (issue.cls == 'omitted_word' || issue.cls == 'skipped_passage') ? math.min(_obs.length, to + 3) : to;
+        (issue.cls == 'omitted_word' || issue.cls == 'skipped_passage')
+            ? math.min(_obs.length, to + 3)
+            : to;
     if (loIdx >= hiIdx || _obs.isEmpty) return 0.0;
     var sum = 0.0;
     for (var i = loIdx; i < hiIdx; i++) {
@@ -850,7 +904,12 @@ class Checker {
       snr: base.snr,
     );
     return gate(
-      GateInput(cls: issue.cls, llrFinal: llr, llrInter1: llrInter1, need: need, stats: stats),
+      GateInput(
+          cls: issue.cls,
+          llrFinal: llr,
+          llrInter1: llrInter1,
+          need: need,
+          stats: stats),
       _gating,
     ).pass;
   }
@@ -859,7 +918,9 @@ class Checker {
     if (issue.lexicon) return null;
     if (issue.madd) return null;
     final fr = _frames;
-    if (fr == null || fr.startFrame < 0 || (issue.cls == 'skipped_passage' && !_verifySkips)) return null;
+    if (fr == null ||
+        fr.startFrame < 0 ||
+        (issue.cls == 'skipped_passage' && !_verifySkips)) return null;
 
     List<int> heardAt(int wi) => [
           for (final s in _steps)
@@ -867,45 +928,63 @@ class Checker {
         ];
 
     final before = _prevWord(issue.word);
-    final after = issue.cls == 'added_word' ? issue.word : _nextWord(issue.last);
+    final after =
+        issue.cls == 'added_word' ? issue.word : _nextWord(issue.last);
     final left = before < issue.word ? heardAt(before) : const <int>[];
     final right = after < _words.length ? heardAt(after) : const <int>[];
     final from = left.isNotEmpty ? before : issue.word;
-    final to = right.isNotEmpty ? after : (issue.cls == 'added_word' ? issue.word : issue.last);
+    final to = right.isNotEmpty
+        ? after
+        : (issue.cls == 'added_word' ? issue.word : issue.last);
     final rawAt = issue.supportRange != null
         ? [issue.supportRange!.$1, issue.supportRange!.$2 - 1]
         : [
             ...left,
             ...right,
-            if (issue.obsTo > issue.obsFrom) ...[issue.obsFrom, issue.obsTo - 1],
+            if (issue.obsTo > issue.obsFrom) ...[
+              issue.obsFrom,
+              issue.obsTo - 1
+            ],
           ];
-    final at = [for (final k in rawAt) if (k >= 0 && k < _obs.length) k];
+    final at = [
+      for (final k in rawAt)
+        if (k >= 0 && k < _obs.length) k
+    ];
     if (at.isEmpty && !issue.wordLocal) return null;
-    List<int> ids(String s) => [for (var i = 0; i < s.length; i++) _tokenId[s[i]] ?? 0];
+    List<int> ids(String s) =>
+        [for (var i = 0; i < s.length; i++) _tokenId[s[i]] ?? 0];
 
     if (issue.wordLocal && issue.obsTo > issue.obsFrom) {
       final a0 = _obs[issue.obsFrom].start;
       final b0 = _obs[issue.obsTo - 1].end + 1;
       if (a0 < fr.startFrame || b0 > fr.endFrame) return null;
-      final word = _ref.substring(_words[issue.word].start, _words[issue.last].end);
+      final word =
+          _ref.substring(_words[issue.word].start, _words[issue.last].end);
       final need = margin ?? _supportNeed(issue);
       final expectedNll = fr.nll(ids(word), a0, b0);
       final observedNll = fr.nll(ids(issue.observed ?? ''), a0, b0);
-      if (requireFinite && (!expectedNll.isFinite || !observedNll.isFinite)) return null;
-      return _clears(issue, [ids(word)], [ids(issue.observed ?? '')], a0, b0, expectedNll - observedNll, need);
+      if (requireFinite && (!expectedNll.isFinite || !observedNll.isFinite))
+        return null;
+      return _clears(issue, [ids(word)], [ids(issue.observed ?? '')], a0, b0,
+          expectedNll - observedNll, need);
     }
 
-    if (issue.pair != null && issue.supportRange != null && issue.supportRange!.$2 > issue.supportRange!.$1) {
+    if (issue.pair != null &&
+        issue.supportRange != null &&
+        issue.supportRange!.$2 > issue.supportRange!.$1) {
       final a0 = _obs[issue.supportRange!.$1].start;
       final b0 = _obs[issue.supportRange!.$2 - 1].end + 1;
       if (a0 < fr.startFrame || b0 > fr.endFrame) return null;
       final through = _nextWord(issue.last);
-      final writtenPair = _ref.substring(_words[issue.word].start, _words[through].end);
+      final writtenPair =
+          _ref.substring(_words[issue.word].start, _words[through].end);
       final need = margin ?? _supportNeed(issue);
       final expectedNll = fr.nll(ids(writtenPair), a0, b0);
       final observedNll = fr.nll(ids(issue.pair!), a0, b0);
-      if (requireFinite && (!expectedNll.isFinite || !observedNll.isFinite)) return null;
-      return _clears(issue, [ids(writtenPair)], [ids(issue.pair!)], a0, b0, expectedNll - observedNll, need);
+      if (requireFinite && (!expectedNll.isFinite || !observedNll.isFinite))
+        return null;
+      return _clears(issue, [ids(writtenPair)], [ids(issue.pair!)], a0, b0,
+          expectedNll - observedNll, need);
     }
 
     if (at.isEmpty) return null;
@@ -920,7 +999,8 @@ class Checker {
     if (f0 < fr.startFrame || f1 > fr.endFrame) return null;
 
     if (issue.phrase != null && issue.supportRange != null) {
-      String collapse(String t) => collapseHeld([for (var i = 0; i < t.length; i++) t[i]]).join();
+      String collapse(String t) =>
+          collapseHeld([for (var i = 0; i < t.length; i++) t[i]]).join();
       final altNll = fr.nll(ids(collapse(issue.phrase!.alt)), f0, f1);
       if (!altNll.isFinite) return requireFinite ? null : false;
       final writtenIds = ids(collapse(issue.phrase!.written));
@@ -935,24 +1015,35 @@ class Checker {
       );
     }
 
-    String span(int a, int b) => a < b ? _ref.substring(_words[a].start, _words[b - 1].end) : '';
+    String span(int a, int b) =>
+        a < b ? _ref.substring(_words[a].start, _words[b - 1].end) : '';
     final written = _ref.substring(_words[from].start, _words[to].end);
     final observed = issue.observed ?? '';
     final decoded = issue.cls == 'added_word'
         ? span(from, issue.word) + observed + span(issue.word, to + 1)
-        : span(from, issue.word) + (issue.cls == 'wrong_word' ? observed : '') + span(issue.last + 1, to + 1);
+        : span(from, issue.word) +
+            (issue.cls == 'wrong_word' ? observed : '') +
+            span(issue.last + 1, to + 1);
     final need = margin ?? _supportNeed(issue);
     double nll(List<int> labels, int a, int b) =>
-        issue.cls == 'skipped_passage' && labels.length > b - a ? _inf : fr.nll(labels, a, b);
+        issue.cls == 'skipped_passage' && labels.length > b - a
+            ? _inf
+            : fr.nll(labels, a, b);
     final expectedNll = nll(ids(written), f0, f1);
     final observedNll = nll(ids(decoded), f0, f1);
-    if (requireFinite && (!expectedNll.isFinite || !observedNll.isFinite)) return null;
+    if (requireFinite && (!expectedNll.isFinite || !observedNll.isFinite))
+      return null;
     if (!_windowsEnabled) {
-      return _clears(issue, [ids(written)], [ids(decoded)], f0, f1, expectedNll - observedNll, need);
+      return _clears(issue, [ids(written)], [ids(decoded)], f0, f1,
+          expectedNll - observedNll, need);
     }
     final leftWords = _wordRange(from, issue.word);
-    final rightWords = issue.cls == 'added_word' ? _wordRange(issue.word, to + 1) : _wordRange(issue.last + 1, to + 1);
-    final middle = issue.cls == 'added_word' ? const <int>[] : _wordRange(issue.word, issue.last + 1);
+    final rightWords = issue.cls == 'added_word'
+        ? _wordRange(issue.word, to + 1)
+        : _wordRange(issue.last + 1, to + 1);
+    final middle = issue.cls == 'added_word'
+        ? const <int>[]
+        : _wordRange(issue.word, issue.last + 1);
     final writtenForms = [
       for (final s in legalReadings(
         _index,
@@ -962,15 +1053,21 @@ class Checker {
       ))
         ids(s),
     ];
-    final leftForms = legalReadings(_index, leftWords, leftWords.toSet(), cap: 3);
-    final rightForms = legalReadings(_index, rightWords, rightWords.toSet(), cap: 3);
-    final middleSaid = (issue.cls == 'omitted_word' || issue.cls == 'skipped_passage') ? '' : observed;
+    final leftForms =
+        legalReadings(_index, leftWords, leftWords.toSet(), cap: 3);
+    final rightForms =
+        legalReadings(_index, rightWords, rightWords.toSet(), cap: 3);
+    final middleSaid =
+        (issue.cls == 'omitted_word' || issue.cls == 'skipped_passage')
+            ? ''
+            : observed;
     final decodedSet = <String>{
       for (final l in leftForms)
         for (final r in rightForms) l + middleSaid + r,
     };
     final decodedForms = [for (final s in decodedSet) ids(s)];
-    for (final (a, b) in boundaryWindows(f0, f1, _boundaryFrames, _snapFrames, _maxWindows, fr.startFrame, fr.endFrame)) {
+    for (final (a, b) in boundaryWindows(f0, f1, _boundaryFrames, _snapFrames,
+        _maxWindows, fr.startFrame, fr.endFrame)) {
       var e = _inf;
       for (final w in writtenForms) {
         final v = nll(w, a, b);
@@ -981,13 +1078,15 @@ class Checker {
         final v = nll(d, a, b);
         if (v < o) o = v;
       }
-      if (!_clears(issue, writtenForms, decodedForms, a, b, e - o, need)) return false;
+      if (!_clears(issue, writtenForms, decodedForms, a, b, e - o, need))
+        return false;
     }
     return true;
   }
 
   bool _flankHeld(_Issue issue) {
-    if (!_flankAnchor || _trackerLocked || !_declared || _passage == null) return true;
+    if (!_flankAnchor || _trackerLocked || !_declared || _passage == null)
+      return true;
     bool anchored(int wi) {
       final need = math.min(_onsetCount, _words[wi].end - _words[wi].start);
       var n = 0;
@@ -1004,7 +1103,8 @@ class Checker {
     }
 
     final before = _prevWord(issue.word);
-    final after = issue.cls == 'added_word' ? issue.word : _nextWord(issue.last);
+    final after =
+        issue.cls == 'added_word' ? issue.word : _nextWord(issue.last);
     bool inside(int wi) => wi >= _passage!.from && wi <= _passage!.to;
     final flanks = <int>[
       if (before < issue.word && before >= 0 && inside(before)) before,
@@ -1039,7 +1139,9 @@ class Checker {
   }
 
   int _consonantCount(String s) =>
-      collapseHeld([for (var i = 0; i < s.length; i++) s[i]]).where(consonants.contains).length;
+      collapseHeld([for (var i = 0; i < s.length; i++) s[i]])
+          .where(consonants.contains)
+          .length;
 
   String? _lastManner(String phones) {
     final bare = _stripEdge(phones);
@@ -1051,21 +1153,27 @@ class Checker {
   }
 
   String? _pausalManner(int wi) {
-    final iso = _index.isolatedWordForms != null && wi < _index.isolatedWordForms!.length
+    final iso = _index.isolatedWordForms != null &&
+            wi < _index.isolatedWordForms!.length
         ? _index.isolatedWordForms![wi]
         : '';
-    return _lastManner(iso.isNotEmpty ? iso : _ref.substring(_words[wi].start, _words[wi].end));
+    return _lastManner(iso.isNotEmpty
+        ? iso
+        : _ref.substring(_words[wi].start, _words[wi].end));
   }
 
-  bool _heardSure(_Issue issue) => issue.manner || _clarity(issue) >= _minConfidence;
+  bool _heardSure(_Issue issue) =>
+      issue.manner || _clarity(issue) >= _minConfidence;
 
   double _supportNeed(_Issue issue) {
     final weak = issue.cls == 'wrong_word' && _changedClarity(issue) < _unsure;
     if (issue.manner) return weak ? 2.0 * _supportMargin : _supportMargin;
     if (issue.stringPath) {
       final heard = _heardSpan(issue);
-      final written = _ref.substring(_words[issue.word].start, _words[issue.last].end);
-      if (_consonantCount(heard) <= _consonantCount(written) && _lexical.surplusWord(issue.word, heard) == null) {
+      final written =
+          _ref.substring(_words[issue.word].start, _words[issue.last].end);
+      if (_consonantCount(heard) <= _consonantCount(written) &&
+          _lexical.surplusWord(issue.word, heard) == null) {
         return 2.0 * _supportMargin;
       }
     }
@@ -1077,10 +1185,14 @@ class Checker {
     final hiIdx = math.min(_obs.length, issue.obsTo);
     final heard = loIdx < hiIdx ? _obs.sublist(loIdx, hiIdx) : const <_Heard>[];
     final heardStr = [for (final p in heard) p.p].join();
-    final ops = edit_align.align(_ref.substring(_words[issue.word].start, _words[issue.last].end), heardStr);
+    final ops = edit_align.align(
+        _ref.substring(_words[issue.word].start, _words[issue.last].end),
+        heardStr);
     final changed = <double>[
       for (final o in ops)
-        if (o.op == edit_align.AlignOpKind.sub || o.op == edit_align.AlignOpKind.ins) heard[o.obsAt].conf,
+        if (o.op == edit_align.AlignOpKind.sub ||
+            o.op == edit_align.AlignOpKind.ins)
+          heard[o.obsAt].conf,
     ];
     if (changed.isEmpty) return 1.0;
     var sum = 0.0;
@@ -1097,13 +1209,15 @@ class Checker {
     final loIdx = math.max(0, math.min(issue.obsTo, _obs.length));
     final hiIdx = math.max(loIdx, math.min(to, _obs.length));
     final heard = [for (var i = loIdx; i < hiIdx; i++) _obs[i].p].join();
-    return issueDropFit(_ref.substring(from, _hi), _ref.substring(cutAt, _hi), heard);
+    return issueDropFit(
+        _ref.substring(from, _hi), _ref.substring(cutAt, _hi), heard);
   }
 
   IssueDropFit? _insertionFit(_Issue issue, int to) {
     if (issue.word < 0 || issue.word >= _words.length) return null;
     final from = _words[issue.word].start;
-    if (issue.obsTo <= issue.obsFrom || to <= issue.obsTo || from >= _hi) return null;
+    if (issue.obsTo <= issue.obsFrom || to <= issue.obsTo || from >= _hi)
+      return null;
     final fIdx = math.max(0, math.min(issue.obsFrom, _obs.length));
     final mIdx = math.max(fIdx, math.min(issue.obsTo, _obs.length));
     final tIdx = math.max(mIdx, math.min(to, _obs.length));
@@ -1134,11 +1248,14 @@ class Checker {
       }
       final to = next != null ? next.issue.obsFrom : _obs.length;
       final fit = _continuationFit(o.issue, _words[o.issue.word].end, to);
-      final inserted = o.issue.cls == 'added_word' ? _insertionFit(o.issue, to) : null;
-      if ((fit?.explains ?? false) || (inserted?.explains ?? false)) keep.add(o.issue.word);
+      final inserted =
+          o.issue.cls == 'added_word' ? _insertionFit(o.issue, to) : null;
+      if ((fit?.explains ?? false) || (inserted?.explains ?? false))
+        keep.add(o.issue.word);
     }
     for (final o in _open.values.toList()) {
-      if (keep.contains(o.issue.word) || (skip?.contains(o.issue.word) ?? false)) continue;
+      if (keep.contains(o.issue.word) ||
+          (skip?.contains(o.issue.word) ?? false)) continue;
       _open.remove(o.issue.word);
       _decided.add(o.issue.word);
       out.add(_event(o, 'uncertain'));
@@ -1150,7 +1267,8 @@ class Checker {
     for (final s in _allSpans) {
       final id = spanId(s);
       if (_resolvedSpans.contains(id) || _watching.contains(id)) continue;
-      if (s.starts.any((st) => wi >= st && wi < st + s.length)) _watching.add(id);
+      if (s.starts.any((st) => wi >= st && wi < st + s.length))
+        _watching.add(id);
     }
   }
 
@@ -1194,14 +1312,16 @@ class Checker {
       _supported(o.issue) != false &&
       _flankHeld(o.issue);
 
-  void _releaseFrozen(List<CheckerEvent> out, bool drop, [int from = -1, int end = 1 << 30]) {
+  void _releaseFrozen(List<CheckerEvent> out, bool drop,
+      [int from = -1, int end = 1 << 30]) {
     for (final entry in _frozen.entries.toList()) {
       final wi = entry.key;
       final f = entry.value;
       if (wi < from || wi >= end) continue;
       _frozen.remove(wi);
       _decided.add(f.o.issue.word);
-      out.add(_event(f.o, drop ? 'resolved' : (f.sure ? 'confirmed' : 'uncertain')));
+      out.add(_event(
+          f.o, drop ? 'resolved' : (f.sure ? 'confirmed' : 'uncertain')));
     }
   }
 
@@ -1244,7 +1364,8 @@ class Checker {
           _decided.add(o.issue.word);
           out.add(_event(o, 'resolved'));
         } else {
-          final issue = o.issue.copyWith(word: moved, last: o.issue.last + delta);
+          final issue =
+              o.issue.copyWith(word: moved, last: o.issue.last + delta);
           _open[issue.word] = _Open(
             id: o.id,
             issue: issue,
@@ -1286,7 +1407,8 @@ class Checker {
     final ayah = _ayahOf[_anchor!];
     _lo = _words[_ayahFirst[math.max(0, ayah - 1)]].start;
     final far = _ayahOf[math.max(_anchor!, _furthest)];
-    _hi = _words[_ayahLast[math.min(_ayahLast.length - 1, far + _aheadAyahs)]].end;
+    _hi = _words[_ayahLast[math.min(_ayahLast.length - 1, far + _aheadAyahs)]]
+        .end;
   }
 
   void _dropAnchor(List<CheckerEvent> out) {
@@ -1319,7 +1441,8 @@ class Checker {
     _ledgerIssues.clear();
   }
 
-  void _growSpan(Map<int, _AyahSpan> map, int ayah, int word, int frameFrom, int frameTo) {
+  void _growSpan(
+      Map<int, _AyahSpan> map, int ayah, int word, int frameFrom, int frameTo) {
     final h = map[ayah];
     if (h == null) {
       map[ayah] = _AyahSpan(word, word, frameFrom, frameTo);
@@ -1334,16 +1457,23 @@ class Checker {
   String _ayahText(int ayah) {
     final sb = StringBuffer();
     for (var i = _ayahFirst[ayah]; i <= _ayahLast[ayah]; i++) {
-      final wt = _index.wordText != null && i < _index.wordText!.length ? _index.wordText![i] : '';
+      final wt = _index.wordText != null && i < _index.wordText!.length
+          ? _index.wordText![i]
+          : '';
       sb.write(letterSkeleton(wt));
       sb.write('\x00');
     }
     final s = sb.toString();
-    return s.isNotEmpty ? s : _ref.substring(_words[_ayahFirst[ayah]].start, _words[_ayahLast[ayah]].end);
+    return s.isNotEmpty
+        ? s
+        : _ref.substring(
+            _words[_ayahFirst[ayah]].start, _words[_ayahLast[ayah]].end);
   }
 
-  List<String> _wordPhones(int from, int to) =>
-      [for (var i = from; i <= to; i++) _ref.substring(_words[i].start, _words[i].end)];
+  List<String> _wordPhones(int from, int to) => [
+        for (var i = from; i <= to; i++)
+          _ref.substring(_words[i].start, _words[i].end)
+      ];
 
   _AyahSpan? _spanFrames(int ayah) => _readAyah[ayah] ?? _lockedAyah[ayah];
 
@@ -1357,23 +1487,32 @@ class Checker {
       (_lockedAyah[ayah]?.wordTo ?? -1) >= _ayahLast[ayah] ||
       (_readAyah[ayah]?.wordTo ?? -1) >= _ayahLast[ayah];
 
-  void _closeGap(List<CheckerEvent> out, Map<int, _Issue> issues, int left, int right, bool force) {
+  void _closeGap(List<CheckerEvent> out, Map<int, _Issue> issues, int left,
+      int right, bool force) {
     final fr = _frames;
-    if (fr == null || fr.startFrame < 0 || _words[_ayahFirst[left]].surah != _words[_ayahFirst[right]].surah) {
+    if (fr == null ||
+        fr.startFrame < 0 ||
+        _words[_ayahFirst[left]].surah != _words[_ayahFirst[right]].surah) {
       return;
     }
     final rightLock = _lockedAyah[right];
     final rightRead = _readAyah[right];
     final wordTo = math.max(rightLock?.wordTo ?? -1, rightRead?.wordTo ?? -1);
     if (!force && wordTo < _ayahLast[right] && _settled <= right) return;
-    if (_pendingGap != null && _pendingGap!.left == left && _pendingGap!.right == right) _pendingGap = null;
+    if (_pendingGap != null &&
+        _pendingGap!.left == left &&
+        _pendingGap!.right == right) _pendingGap = null;
     final leftSpan = _spanFrames(left);
     final rightTo = math.max(rightLock?.frameTo ?? 0, rightRead?.frameTo ?? 0);
-    if (leftSpan == null || wordTo < _ayahFirst[right] || rightTo <= leftSpan.frameFrom) return;
+    if (leftSpan == null ||
+        wordTo < _ayahFirst[right] ||
+        rightTo <= leftSpan.frameFrom) return;
     if (leftSpan.frameFrom < fr.startFrame || rightTo > fr.endFrame) return;
     final leftTo = math.max(leftSpan.wordTo, _lockedAyah[left]?.wordTo ?? -1);
-    final leftWords = _wordPhones(math.max(_ayahFirst[left], leftSpan.wordFrom), math.min(_ayahLast[left], leftTo));
-    final rightWords = _wordPhones(_ayahFirst[right], math.min(_ayahLast[right], wordTo));
+    final leftWords = _wordPhones(math.max(_ayahFirst[left], leftSpan.wordFrom),
+        math.min(_ayahLast[left], leftTo));
+    final rightWords =
+        _wordPhones(_ayahFirst[right], math.min(_ayahLast[right], wordTo));
     int idOf(String p) => _tokenId[p] ?? 0;
     var at = 0;
     final boundary = rightLock?.frameFrom ?? rightRead?.frameFrom ?? rightTo;
@@ -1382,7 +1521,8 @@ class Checker {
     }
     for (var a = left + 1; a < right; a++) {
       if (_ayahFinished(a) || _ledgerDone.contains(a)) continue;
-      if (_ayahText(a) == _ayahText(left) || _ayahText(a) == _ayahText(right)) continue;
+      if (_ayahText(a) == _ayahText(left) || _ayahText(a) == _ayahText(right))
+        continue;
       var n = 0;
       for (var i = _ayahFirst[a]; i <= _ayahLast[a]; i++) {
         if (_words[i].end > _words[i].start) n++;
@@ -1399,14 +1539,21 @@ class Checker {
       _ledgerDone.add(a);
       if (margin == null || margin < phraseSwitch) continue;
       final wi = _ayahFirst[a];
-      if (_decided.contains(wi) || _heldSlot(wi) || _overlapsConfirmedSkip(wi, _ayahLast[a])) continue;
+      if (_decided.contains(wi) ||
+          _heldSlot(wi) ||
+          _overlapsConfirmedSkip(wi, _ayahLast[a])) continue;
       final openIssue = _open[wi];
-      if (openIssue != null && openIssue.issue.cls != 'wrong_word' && openIssue.issue.cls != 'omitted_word') {
-        if (openIssue.issue.cls == 'skipped_passage') _ledgerSpans[wi] = _ayahLast[a];
+      if (openIssue != null &&
+          openIssue.issue.cls != 'wrong_word' &&
+          openIssue.issue.cls != 'omitted_word') {
+        if (openIssue.issue.cls == 'skipped_passage')
+          _ledgerSpans[wi] = _ayahLast[a];
         continue;
       }
       final existing = issues[wi];
-      if (existing != null && existing.cls != 'wrong_word' && existing.cls != 'omitted_word') {
+      if (existing != null &&
+          existing.cls != 'wrong_word' &&
+          existing.cls != 'omitted_word') {
         if (existing.cls == 'skipped_passage') _ledgerSpans[wi] = _ayahLast[a];
         continue;
       }
@@ -1414,7 +1561,12 @@ class Checker {
         _open.remove(wi);
         out.add(_event(openIssue, 'resolved'));
       }
-      final issue = _Issue(cls: 'skipped_passage', word: wi, last: _ayahLast[a], obsFrom: at, obsTo: at);
+      final issue = _Issue(
+          cls: 'skipped_passage',
+          word: wi,
+          last: _ayahLast[a],
+          obsFrom: at,
+          obsTo: at);
       _ledgerIssues[wi] = issue;
       _ledgerSpans[wi] = issue.last;
       issues[wi] = issue;
@@ -1431,7 +1583,8 @@ class Checker {
         continue;
       }
       final now = issues[wi];
-      if (now == null || now.cls == 'wrong_word' || now.cls == 'omitted_word') issues[wi] = issue;
+      if (now == null || now.cls == 'wrong_word' || now.cls == 'omitted_word')
+        issues[wi] = issue;
     }
   }
 
@@ -1464,7 +1617,8 @@ class Checker {
     final a = _ayahOf[_anchor!];
     _lo = _words[_ayahFirst[math.max(0, a - 1)]].start;
     final f = _ayahOf[math.max(_anchor!, _furthest)];
-    _hi = _words[_ayahLast[math.min(_ayahLast.length - 1, f + _aheadAyahs)]].end;
+    _hi =
+        _words[_ayahLast[math.min(_ayahLast.length - 1, f + _aheadAyahs)]].end;
   }
 
   ({Float64List sub, Float64List ins}) _costsFor(String p) {
@@ -1679,9 +1833,12 @@ class Checker {
         final start = math.max(0, end - (p.length * 1.6).ceil() - 4);
         final tail = [for (var i = start; i < end; i++) _obs[i].p].join();
         final a = alignSubstring(tail, 0, tail.length, p, (_) => true);
-        if (a == null || a.end < tail.length - 1 || a.cost / unitCost / p.length > _phraseMaxCost) continue;
+        if (a == null ||
+            a.end < tail.length - 1 ||
+            a.cost / unitCost / p.length > _phraseMaxCost) continue;
         if (_anchor != null) {
-          final text = alignSubstring(_ref, _lo, _hi, tail.substring(a.start), (_) => true);
+          final text = alignSubstring(
+              _ref, _lo, _hi, tail.substring(a.start), (_) => true);
           if (text != null && text.cost <= a.cost) continue;
         }
         for (var k = start + a.start; k < end; k++) {
@@ -1696,8 +1853,11 @@ class Checker {
     if (cost >= unitCost) v.hard++;
   }
 
-  double _subCharge(String r, String p) =>
-      r == p ? 0.0 : (consonants.contains(r) && consonants.contains(p) ? subCost(r, p).toDouble() : _soft.toDouble());
+  double _subCharge(String r, String p) => r == p
+      ? 0.0
+      : (consonants.contains(r) && consonants.contains(p)
+          ? subCost(r, p).toDouble()
+          : _soft.toDouble());
 
   double _delCharge(int at) {
     final ch = _ref[at];
@@ -1784,7 +1944,8 @@ class Checker {
       if (hard) cons++;
     }
     final length = _words[last].end - _words[v.word].start;
-    return v.cost / ((weight * v.covered) / length) > _wrongThreshold && v.hard >= math.max(1, math.min(_minHard, cons));
+    return v.cost / ((weight * v.covered) / length) > _wrongThreshold &&
+        v.hard >= math.max(1, math.min(_minHard, cons));
   }
 
   String _skeleton(int wi) {
@@ -1805,7 +1966,12 @@ class Checker {
   _Visit _scoreGap(int from, int to, List<_Heard> said) {
     final start = _words[from].start;
     final end = _words[to].end;
-    final v = _Visit(word: from, covered: end - start, consumed: said.length, obsFrom: 0, obsTo: 0);
+    final v = _Visit(
+        word: from,
+        covered: end - start,
+        consumed: said.length,
+        obsFrom: 0,
+        obsTo: 0);
     final a = alignSubstring(
       _ref,
       start,
@@ -1830,7 +1996,8 @@ class Checker {
           v,
           o.op == edit_align.AlignOpKind.del
               ? _delCharge(at - 1)
-              : _subCharge(o.ref!, o.op == edit_align.AlignOpKind.sub ? o.obs! : o.ref!),
+              : _subCharge(
+                  o.ref!, o.op == edit_align.AlignOpKind.sub ? o.obs! : o.ref!),
         );
       }
     }
@@ -1840,7 +2007,8 @@ class Checker {
     return v;
   }
 
-  Float64List _edgeFit(int wi, List<String> heard, bool after, [bool noise = false]) {
+  Float64List _edgeFit(int wi, List<String> heard, bool after,
+      [bool noise = false]) {
     final w = _words[wi];
     final n = w.end - w.start;
     int r(int i) => after ? w.start + i : w.end - 1 - i;
@@ -1849,12 +2017,15 @@ class Checker {
       final cost = insertionCost(_ref, pos(i), heard[j - 1], w.end).toDouble();
       if (!noise) return cost;
       final prevP = j >= 2 ? heard[j - 2] : null;
-      return math.min(cost, heard[j - 1] == prevP ? _held.toDouble() : unitCost.toDouble());
+      return math.min(
+          cost, heard[j - 1] == prevP ? _held.toDouble() : unitCost.toDouble());
     }
 
     double del(int i) {
       final ri = r(i);
-      if (noise && (_ref[ri] == _at(_ref, ri - 1) || _ref[ri] == _at(_ref, ri + 1))) return _held.toDouble();
+      if (noise &&
+          (_ref[ri] == _at(_ref, ri - 1) || _ref[ri] == _at(_ref, ri + 1)))
+        return _held.toDouble();
       return deletionCost(_ref, ri).toDouble();
     }
 
@@ -1889,7 +2060,10 @@ class Checker {
         ..addAll(rev);
     }
     final heard = [for (final k in at) _obs[k].p];
-    final keep = [for (final k in at) if (k < issue.obsFrom || k >= issue.obsTo) _obs[k].p];
+    final keep = [
+      for (final k in at)
+        if (k < issue.obsFrom || k >= issue.obsTo) _obs[k].p
+    ];
     final now = _edgeFit(v.word, keep, after)[keep.length];
     final fit = _edgeFit(v.word, heard, after);
     var best = -1;
@@ -1918,12 +2092,15 @@ class Checker {
     double ins(int at, int j) {
       final p = _obs[from + j - 1].p;
       final prevP = (from + j - 2) >= 0 ? _obs[from + j - 2].p : null;
-      return math.min(insertionCost(_ref, at, p, word.end).toDouble(), p == prevP ? _held.toDouble() : unitCost.toDouble());
+      return math.min(insertionCost(_ref, at, p, word.end).toDouble(),
+          p == prevP ? _held.toDouble() : unitCost.toDouble());
     }
 
     double del(int at) {
       final ch = _ref[at];
-      return (ch == _at(_ref, at - 1) || ch == _at(_ref, at + 1)) ? _held.toDouble() : deletionCost(_ref, at).toDouble();
+      return (ch == _at(_ref, at - 1) || ch == _at(_ref, at + 1))
+          ? _held.toDouble()
+          : deletionCost(_ref, at).toDouble();
     }
 
     for (var j = 1; j <= m; j++) {
@@ -1968,7 +2145,8 @@ class Checker {
     return path.reversed.toList();
   }
 
-  ({double cost, List<({int refAt, int obs})> matches})? _fitSpan(String reference, int from, int to) {
+  ({double cost, List<({int refAt, int obs})> matches})? _fitSpan(
+      String reference, int from, int to) {
     final n = reference.length;
     final m = to - from;
     if (n == 0 || m < 0 || from < 0 || to > _obs.length) return null;
@@ -1988,7 +2166,8 @@ class Checker {
     }
     double ins(int at, int j) {
       final p = ps[j];
-      if (!((at > 0 && reference[at - 1] == p) || (at < n && reference[at] == p))) return plain[j];
+      if (!((at > 0 && reference[at - 1] == p) ||
+          (at < n && reference[at] == p))) return plain[j];
       return math.min(insertionCost(reference, at, p, n).toDouble(), noise[j]);
     }
 
@@ -2068,7 +2247,9 @@ class Checker {
         onsetStart = math.min(onsetStart, ph.start);
       }
     }
-    return stemEnd >= 0 && onsetStart < (1 << 30) && (onsetStart - stemEnd - 1) * _frameMs < _suffixHoldMs;
+    return stemEnd >= 0 &&
+        onsetStart < (1 << 30) &&
+        (onsetStart - stemEnd - 1) * _frameMs < _suffixHoldMs;
   }
 
   _JudgeResult? _judge(List<_Step> steps, [bool recoverAdditions = true]) {
@@ -2086,7 +2267,8 @@ class Checker {
         inner = [];
         return;
       }
-      if (inner.length >= _minAdded + 1 && inner.where((k) => consonants.contains(_obs[k.obs].p)).length >= 2) {
+      if (inner.length >= _minAdded + 1 &&
+          inner.where((k) => consonants.contains(_obs[k.obs].p)).length >= 2) {
         final w = _words[v.word];
         final after = inner.first.at - w.start >= (w.end - w.start) / 2.0;
         final word = after ? _nextWord(v.word) : v.word;
@@ -2158,7 +2340,11 @@ class Checker {
           ));
         }
         block = [];
-        cur = _Visit(word: wi, obsFrom: s.op == _StepKind.diag ? s.obs : -1, obsTo: -1, stepFrom: stepAt);
+        cur = _Visit(
+            word: wi,
+            obsFrom: s.op == _StepKind.diag ? s.obs : -1,
+            obsTo: -1,
+            stepFrom: stepAt);
       }
       flushInner();
       final v = cur!;
@@ -2169,7 +2355,8 @@ class Checker {
         v.obsTo = s.obs + 1;
         v.consumed++;
         _charge(v, _subCharge(_ref[s.ref], _obs[s.obs].p));
-        if (_ref[s.ref] == _obs[s.obs].p && consonants.contains(_ref[s.ref])) v.kept++;
+        if (_ref[s.ref] == _obs[s.obs].p && consonants.contains(_ref[s.ref]))
+          v.kept++;
         head = wi;
       } else {
         _charge(v, _delCharge(s.ref));
@@ -2184,7 +2371,9 @@ class Checker {
     bool counts(_Visit v) =>
         v.consumed > 0 &&
         v.covered / length(v.word) >= _minCoverage &&
-        (_hasConsonant(v.word) ? v.kept > 0 && v.consumed >= math.min(2, length(v.word)) : true);
+        (_hasConsonant(v.word)
+            ? v.kept > 0 && v.consumed >= math.min(2, length(v.word))
+            : true);
 
     final last = <int, _Visit>{};
     final right = <int>{};
@@ -2194,15 +2383,27 @@ class Checker {
       if (!_wrong(v)) right.add(v.word);
     }
     for (final v in visits) {
-      if (!counts(v) || _wrong(v) || v.word < _anchor! || v.obsFrom < 0 || v.obsTo <= v.obsFrom) continue;
-      _growSpan(_readAyah, _ayahOf[v.word], v.word, _obs[v.obsFrom].start, _obs[v.obsTo - 1].end + 1);
+      if (!counts(v) ||
+          _wrong(v) ||
+          v.word < _anchor! ||
+          v.obsFrom < 0 ||
+          v.obsTo <= v.obsFrom) continue;
+      _growSpan(_readAyah, _ayahOf[v.word], v.word, _obs[v.obsFrom].start,
+          _obs[v.obsTo - 1].end + 1);
     }
 
-    String sliceP(int a, int b) => [for (var i = a; i < b; i++) _obs[i].p].join();
+    String sliceP(int a, int b) =>
+        [for (var i = a; i < b; i++) _obs[i].p].join();
 
     if (recoverAdditions) {
-      final original = [for (final v in visits) if (counts(v) && !_wrong(v)) v];
-      final intact = [for (final v in original) if (_lexical.matches(v.word, sliceP(v.obsFrom, v.obsTo))) v];
+      final original = [
+        for (final v in visits)
+          if (counts(v) && !_wrong(v)) v
+      ];
+      final intact = [
+        for (final v in original)
+          if (_lexical.matches(v.word, sliceP(v.obsFrom, v.obsTo))) v
+      ];
       final repairs = <({int from, int to, List<_Step> path})>[];
       int weight(int wi) {
         var n = 0;
@@ -2213,7 +2414,8 @@ class Checker {
       }
 
       final pairs = <(_Visit, _Visit, bool)>[
-        for (var i = 1; i < original.length; i++) (original[i - 1], original[i], false),
+        for (var i = 1; i < original.length; i++)
+          (original[i - 1], original[i], false),
       ];
       for (var i = 1; i < intact.length; i++) {
         pairs.add((intact[i - 1], intact[i], true));
@@ -2240,7 +2442,8 @@ class Checker {
             rightV.stepTo == null) {
           continue;
         }
-        if (repairs.any((r) => left.stepFrom! < r.to && rightV.stepTo! > r.from)) continue;
+        if (repairs.any(
+            (r) => left.stepFrom! < r.to && rightV.stepTo! > r.from)) continue;
         if (strict &&
             _open[rightV.word]?.issue.cls != 'added_word' &&
             intact.where((v) => v.obsFrom >= rightV.obsTo).length > 1) {
@@ -2256,10 +2459,16 @@ class Checker {
           continue;
         }
         if (_open[rightV.word]?.issue.cls == 'wrong_word' ||
-            visits.any((v) => v.word == rightV.word && v.obsFrom >= left.obsTo && v.obsFrom < rightV.obsFrom)) {
+            visits.any((v) =>
+                v.word == rightV.word &&
+                v.obsFrom >= left.obsTo &&
+                v.obsFrom < rightV.obsFrom)) {
           continue;
         }
-        if (added.any((a) => a.word == rightV.word && a.obsFrom >= left.obsFrom && a.obsTo <= rightV.obsTo)) {
+        if (added.any((a) =>
+            a.word == rightV.word &&
+            a.obsFrom >= left.obsFrom &&
+            a.obsTo <= rightV.obsTo)) {
           continue;
         }
         final from = left.obsFrom;
@@ -2292,10 +2501,12 @@ class Checker {
         final rightLength = _words[rightV.word].end - _words[rightV.word].start;
         if (n < leftLength + rightLength + _minAdded) continue;
         final leftNow = phones.sublist(0, left.obsTo - from);
-        final rightNow = phones.sublist(rightV.obsFrom - from).reversed.toList();
-        final leftLimit = math.min(_wrongThreshold * weight(left.word), _edgeFit(left.word, leftNow, true, true)[leftNow.length]);
-        final rightLimit =
-            math.min(_wrongThreshold * weight(rightV.word), _edgeFit(rightV.word, rightNow, false, true)[rightNow.length]);
+        final rightNow =
+            phones.sublist(rightV.obsFrom - from).reversed.toList();
+        final leftLimit = math.min(_wrongThreshold * weight(left.word),
+            _edgeFit(left.word, leftNow, true, true)[leftNow.length]);
+        final rightLimit = math.min(_wrongThreshold * weight(rightV.word),
+            _edgeFit(rightV.word, rightNow, false, true)[rightNow.length]);
         final l = _edgeFit(left.word, phones, true, true);
         final r = _edgeFit(rightV.word, phones.reversed.toList(), false, true);
         var joined = _inf;
@@ -2310,10 +2521,13 @@ class Checker {
         for (var a = 1; a + _minAdded < n; a++) {
           if (l[a] > leftLimit) continue;
           for (var b = a + _minAdded; b < n; b++) {
-            if (consPrefix[b] - consPrefix[a] < 2 || r[n - b] > rightLimit) continue;
+            if (consPrefix[b] - consPrefix[a] < 2 || r[n - b] > rightLimit)
+              continue;
             final cost = l[a] + r[n - b];
             if (joined - cost < _minHard * unitCost) continue;
-            if (best == null || cost < best.cost || (cost == best.cost && b - a < best.b - best.a)) {
+            if (best == null ||
+                cost < best.cost ||
+                (cost == best.cost && b - a < best.b - best.a)) {
               best = (a: a, b: b, cost: cost);
             }
           }
@@ -2326,11 +2540,18 @@ class Checker {
         if (distinctCons.length < 2) continue;
         final a = from + best.a;
         final b = from + best.b;
-        final insertion = [for (var j = 0; j < b - a; j++) _Step.ins(_words[rightV.word].start, a + j)];
+        final insertion = [
+          for (var j = 0; j < b - a; j++)
+            _Step.ins(_words[rightV.word].start, a + j)
+        ];
         repairs.add((
           from: left.stepFrom!,
           to: rightV.stepTo!,
-          path: [..._wordSteps(left.word, from, a), ...insertion, ..._wordSteps(rightV.word, b, to)],
+          path: [
+            ..._wordSteps(left.word, from, a),
+            ...insertion,
+            ..._wordSteps(rightV.word, b, to)
+          ],
         ));
       }
       if (repairs.isNotEmpty) {
@@ -2363,9 +2584,12 @@ class Checker {
     void flush([_Visit? after]) {
       if (gap == null) return;
       final g = gap!;
-      final said = (after != null && g.obsFrom < after.obsFrom) ? _obs.sublist(g.obsFrom, after.obsFrom) : const <_Heard>[];
+      final said = (after != null && g.obsFrom < after.obsFrom)
+          ? _obs.sublist(g.obsFrom, after.obsFrom)
+          : const <_Heard>[];
       final expected = _words[g.last].end - _words[g.word].start;
-      if (said.length >= math.max(_minAdded, expected / 2.0) && said.any((p) => consonants.contains(p.p))) {
+      if (said.length >= math.max(_minAdded, expected / 2.0) &&
+          said.any((p) => consonants.contains(p.p))) {
         if (_wrong(_scoreGap(g.word, g.last, said), g.last)) {
           issues[g.word] = g.copyWith(
             cls: 'wrong_word',
@@ -2378,11 +2602,17 @@ class Checker {
         return;
       }
       final was = _open[g.word]?.issue.cls;
-      if (!(g.last < head || was == 'omitted_word' || was == 'skipped_passage')) {
+      if (!(g.last < head ||
+          was == 'omitted_word' ||
+          was == 'skipped_passage')) {
         gap = null;
         return;
       }
-      if (_rankOmission && g.word == g.last && after != null && said.isEmpty && !issues.containsKey(_prevWord(g.word))) {
+      if (_rankOmission &&
+          g.word == g.last &&
+          after != null &&
+          said.isEmpty &&
+          !issues.containsKey(_prevWord(g.word))) {
         final y = g.word;
         final x = _prevWord(y);
         final leftW = _prevWord(x);
@@ -2403,15 +2633,24 @@ class Checker {
             after.word == _nextWord(y)) {
           final from = leftV.obsTo;
           final to = seg.obsTo;
-          final budget = _words[x].end - _words[x].start + (_words[y].end - _words[y].start);
+          final budget = _words[x].end -
+              _words[x].start +
+              (_words[y].end - _words[y].start);
           final heard = (to > from && to - from <= budget)
-              ? collapseHeld([for (var i = from; i < to; i++) if (!_obs[i].junk) _obs[i].p])
+              ? collapseHeld([
+                  for (var i = from; i < to; i++)
+                    if (!_obs[i].junk) _obs[i].p
+                ])
               : const <String>[];
-          List<String> written(int wi) =>
-              collapseHeld([for (var i = _words[wi].start; i < _words[wi].end; i++) _ref[i]]);
+          List<String> written(int wi) => collapseHeld([
+                for (var i = _words[wi].start; i < _words[wi].end; i++) _ref[i]
+              ]);
           if (heard.isNotEmpty &&
-              spanLogP(heard, written(y), _omissionChannel) > spanLogP(heard, written(x), _omissionChannel)) {
-            final dels = [for (var k = _words[x].start; k < _words[x].end; k++) _Step.del(k)];
+              spanLogP(heard, written(y), _omissionChannel) >
+                  spanLogP(heard, written(x), _omissionChannel)) {
+            final dels = [
+              for (var k = _words[x].start; k < _words[x].end; k++) _Step.del(k)
+            ];
             var editLo = seg.stepFrom!;
             var editHi = seg.stepTo!;
             for (var k = 0; k < steps.length; k++) {
@@ -2426,18 +2665,30 @@ class Checker {
             }
             if (editHi < steps.length && steps[editHi].op == _StepKind.jump) {
               var k = editHi + 1;
-              while (k < steps.length && (steps[k].op == _StepKind.jump || steps[k].op == _StepKind.lead)) {
+              while (k < steps.length &&
+                  (steps[k].op == _StepKind.jump ||
+                      steps[k].op == _StepKind.lead)) {
                 k++;
               }
               if (k < steps.length) {
                 final s = steps[k];
-                final at = s.hasRef ? s.ref : (s.op == _StepKind.ins ? s.at : -1);
+                final at =
+                    s.hasRef ? s.ref : (s.op == _StepKind.ins ? s.at : -1);
                 if (at >= 0 && _index.wordAt(at) == after.word) editHi++;
               }
             }
-            stepEdits.add((lo: editLo, hi: editHi, path: [...dels, ..._chargeAlign(y, from, to)]));
+            stepEdits.add((
+              lo: editLo,
+              hi: editHi,
+              path: [...dels, ..._chargeAlign(y, from, to)]
+            ));
             right.remove(x);
-            issues[x] = _Issue(cls: 'omitted_word', word: x, last: x, obsFrom: from, obsTo: from);
+            issues[x] = _Issue(
+                cls: 'omitted_word',
+                word: x,
+                last: x,
+                obsFrom: from,
+                obsTo: from);
             gap = null;
             return;
           }
@@ -2457,13 +2708,25 @@ class Checker {
       List<_Issue> slide(bool Function(int a, int b) match) {
         final out = <_Issue>[];
         var r = g;
-        for (var v = after; v != null && _nextWord(r.last) == v.word && match(r.word, v.word); v = last[_nextWord(v.word)]) {
-          r = r.copyWith(word: _nextWord(r.word), last: v.word, obsFrom: v.obsTo, obsTo: v.obsTo);
+        for (var v = after;
+            v != null && _nextWord(r.last) == v.word && match(r.word, v.word);
+            v = last[_nextWord(v.word)]) {
+          r = r.copyWith(
+              word: _nextWord(r.word),
+              last: v.word,
+              obsFrom: v.obsTo,
+              obsTo: v.obsTo);
           out.add(r);
         }
         var l = g;
-        for (var v = last[_prevWord(l.word)]; v != null && match(v.word, l.last); v = last[_prevWord(v.word)]) {
-          l = l.copyWith(word: v.word, last: _prevWord(l.last), obsFrom: v.obsFrom, obsTo: v.obsFrom);
+        for (var v = last[_prevWord(l.word)];
+            v != null && match(v.word, l.last);
+            v = last[_prevWord(v.word)]) {
+          l = l.copyWith(
+              word: v.word,
+              last: _prevWord(l.last),
+              obsFrom: v.obsFrom,
+              obsTo: v.obsFrom);
           out.add(l);
         }
         return out;
@@ -2471,7 +2734,10 @@ class Checker {
 
       bool blankOwned(int from, int to) {
         final fr = _frames;
-        if (fr == null || fr.startFrame < 0 || from < fr.startFrame || to > fr.endFrame) return true;
+        if (fr == null ||
+            fr.startFrame < 0 ||
+            from < fr.startFrame ||
+            to > fr.endFrame) return true;
         final owns = math.log(0.5);
         for (var f = from; f < to; f++) {
           if (fr.row(f)[0] < owns) return false;
@@ -2487,7 +2753,11 @@ class Checker {
           if (b - a >= minGapFrames(_frameMs) && blankOwned(a, b)) return true;
         }
         return visits.any((v) =>
-            v.consumed > 0 && v.obsFrom >= 0 && v.covered / length(v.word) < _minCoverage && v.obsFrom <= at && at <= v.obsTo);
+            v.consumed > 0 &&
+            v.obsFrom >= 0 &&
+            v.covered / length(v.word) < _minCoverage &&
+            v.obsFrom <= at &&
+            at <= v.obsTo);
       }
 
       var curGap = g;
@@ -2515,7 +2785,8 @@ class Checker {
       for (var k = curGap.word; k <= curGap.last; k++) {
         if (_words[k].end > _words[k].start) n++;
       }
-      issues[curGap.word] = curGap.copyWith(cls: n >= 3 ? 'skipped_passage' : 'omitted_word');
+      issues[curGap.word] =
+          curGap.copyWith(cls: n >= 3 ? 'skipped_passage' : 'omitted_word');
       gap = null;
     }
 
@@ -2530,7 +2801,12 @@ class Checker {
         if (gap != null) {
           gap!.last = wi;
         } else {
-          gap = _Issue(cls: 'omitted_word', word: wi, last: wi, obsFrom: before, obsTo: before);
+          gap = _Issue(
+              cls: 'omitted_word',
+              word: wi,
+              last: wi,
+              obsFrom: before,
+              obsTo: before);
         }
         continue;
       }
@@ -2562,26 +2838,39 @@ class Checker {
         v.stepTo != null &&
         _lexical.matches(v.word, heard(v));
 
-    final intact = [for (final v in visits) if (counts(v) && !_wrong(v) && complete(v)) v];
+    final intact = [
+      for (final v in visits)
+        if (counts(v) && !_wrong(v) && complete(v)) v
+    ];
     for (var i = 1; i < intact.length; i++) {
       final left = intact[i - 1];
       final rightV = intact[i];
       final wi = _nextWord(left.word);
-      if (wi < first || _nextWord(wi) != rightV.word || left.obsTo >= rightV.obsFrom || issues.containsKey(wi)) {
+      if (wi < first ||
+          _nextWord(wi) != rightV.word ||
+          left.obsTo >= rightV.obsFrom ||
+          issues.containsKey(wi)) {
         continue;
       }
-      bool sameBorder(int at) => at > 0 && at < _obs.length && _obs[at - 1].p == _obs[at].p;
+      bool sameBorder(int at) =>
+          at > 0 && at < _obs.length && _obs[at - 1].p == _obs[at].p;
       if (sameBorder(left.obsTo) || sameBorder(rightV.obsFrom)) continue;
       if (visits.any((v) => v.word == wi && complete(v))) continue;
-      if (added.any((a) => a.obsFrom < rightV.obsTo && a.obsTo > left.obsFrom)) continue;
+      if (added.any((a) => a.obsFrom < rightV.obsTo && a.obsTo > left.obsFrom))
+        continue;
       final path = steps.sublist(left.stepFrom!, rightV.stepTo!);
       if (path.any((s) =>
           s.op == _StepKind.jump ||
           s.op == _StepKind.lead ||
-          (s.hasRef && (_index.wordAt(s.ref) < left.word || _index.wordAt(s.ref) > rightV.word)))) {
+          (s.hasRef &&
+              (_index.wordAt(s.ref) < left.word ||
+                  _index.wordAt(s.ref) > rightV.word)))) {
         continue;
       }
-      final represented = [for (final s in path) if (s.hasObs) s.obs];
+      final represented = [
+        for (final s in path)
+          if (s.hasObs) s.obs
+      ];
       var exact = represented.length == rightV.obsTo - left.obsFrom;
       if (exact) {
         for (var j = 0; j < represented.length; j++) {
@@ -2621,21 +2910,35 @@ class Checker {
 
     final settled = [
       for (final v in visits)
-        if (counts(v) && !_wrong(v) && v.word >= first && v.obsFrom >= 0 && v.stepFrom != null && v.stepTo != null) v,
+        if (counts(v) &&
+            !_wrong(v) &&
+            v.word >= first &&
+            v.obsFrom >= 0 &&
+            v.stepFrom != null &&
+            v.stepTo != null)
+          v,
     ];
     for (var i = 0; i < settled.length - 1; i++) {
       final left = settled[i];
       final rightV = settled[i + 1];
-      if (_nextWord(left.word) != rightV.word || left.obsTo > rightV.obsFrom || rightV.stepFrom! < left.stepTo!) {
+      if (_nextWord(left.word) != rightV.word ||
+          left.obsTo > rightV.obsFrom ||
+          rightV.stepFrom! < left.stepTo!) {
         continue;
       }
       if (issues.containsKey(left.word)) continue;
-      if (settled.any((v) => !identical(v, left) && v.word == left.word && _lexical.matches(v.word, heard(v)))) {
+      if (settled.any((v) =>
+          !identical(v, left) &&
+          v.word == left.word &&
+          _lexical.matches(v.word, heard(v)))) {
         continue;
       }
       final between = steps.sublist(left.stepTo!, rightV.stepFrom!);
       if (between.any((s) => s.op != _StepKind.ins)) continue;
-      final gapObs = [for (final s in between) if (s.op == _StepKind.ins) s.obs];
+      final gapObs = [
+        for (final s in between)
+          if (s.op == _StepKind.ins) s.obs
+      ];
       var exact = gapObs.length == rightV.obsFrom - left.obsTo;
       if (exact) {
         for (var j = 0; j < gapObs.length; j++) {
@@ -2654,7 +2957,9 @@ class Checker {
         }
       }
       if (anyJunk) continue;
-      if (added.any((a) => a.obsFrom < rightV.obsFrom && a.obsTo > left.obsFrom)) continue;
+      if (added
+          .any((a) => a.obsFrom < rightV.obsFrom && a.obsTo > left.obsFrom))
+        continue;
       final observed = sliceP(left.obsFrom, rightV.obsFrom);
       final ending = _lexical.ending(left.word, observed);
       if (ending == null || !ending.observedConsonant) continue;
@@ -2672,11 +2977,17 @@ class Checker {
     for (var i = 0; i < settled.length - 1; i++) {
       final left = settled[i];
       final rightV = settled[i + 1];
-      if (_nextWord(left.word) != rightV.word || left.obsTo > rightV.obsFrom || rightV.stepFrom! < left.stepTo!) {
+      if (_nextWord(left.word) != rightV.word ||
+          left.obsTo > rightV.obsFrom ||
+          rightV.stepFrom! < left.stepTo!) {
         continue;
       }
-      if (issues.containsKey(left.word) || candidates.any((c) => c.word == left.word)) continue;
-      if (settled.any((v) => !identical(v, left) && v.word == left.word && _lexical.matches(v.word, heard(v)))) {
+      if (issues.containsKey(left.word) ||
+          candidates.any((c) => c.word == left.word)) continue;
+      if (settled.any((v) =>
+          !identical(v, left) &&
+          v.word == left.word &&
+          _lexical.matches(v.word, heard(v)))) {
         continue;
       }
       final alts = _lexical.droppedSuffixes(left.word);
@@ -2692,12 +3003,20 @@ class Checker {
         }
       }
       if (anyJunk) continue;
-      if (visits.any((v) => !identical(v, left) && !identical(v, rightV) && v.obsFrom < to && v.obsTo > from)) {
+      if (visits.any((v) =>
+          !identical(v, left) &&
+          !identical(v, rightV) &&
+          v.obsFrom < to &&
+          v.obsTo > from)) {
         continue;
       }
       if (added.any((a) => a.obsFrom < to && a.obsTo > from)) continue;
-      final next = _ref.substring(_words[rightV.word].start, _words[rightV.word].end);
-      final written = _fitSpan(_ref.substring(_words[left.word].start, _words[left.word].end) + next, from, to);
+      final next =
+          _ref.substring(_words[rightV.word].start, _words[rightV.word].end);
+      final written = _fitSpan(
+          _ref.substring(_words[left.word].start, _words[left.word].end) + next,
+          from,
+          to);
       if (written == null) continue;
       ({String form, double cost, List<({int refAt, int obs})> matches})? best;
       for (final form in alts) {
@@ -2722,12 +3041,17 @@ class Checker {
 
     for (final left in settled) {
       if (left.covered != length(left.word)) continue;
-      if (issues.containsKey(left.word) || candidates.any((c) => c.word == left.word)) continue;
-      if (settled.any((v) => !identical(v, left) && v.word == left.word && _lexical.matches(v.word, heard(v)))) {
+      if (issues.containsKey(left.word) ||
+          candidates.any((c) => c.word == left.word)) continue;
+      if (settled.any((v) =>
+          !identical(v, left) &&
+          v.word == left.word &&
+          _lexical.matches(v.word, heard(v)))) {
         continue;
       }
       final partner = _nextWord(left.word);
-      if (partner >= _words.length || settled.any((v) => v.word == partner)) continue;
+      if (partner >= _words.length || settled.any((v) => v.word == partner))
+        continue;
       final alts = _lexical.droppedSuffixes(left.word);
       if (alts.isEmpty) continue;
       _Visit? later;
@@ -2748,13 +3072,21 @@ class Checker {
         }
       }
       if (anyJunk) continue;
-      if (visits.any((v) => !identical(v, left) && v.word != partner && v.obsFrom < to && v.obsTo > from && counts(v))) {
+      if (visits.any((v) =>
+          !identical(v, left) &&
+          v.word != partner &&
+          v.obsFrom < to &&
+          v.obsTo > from &&
+          counts(v))) {
         continue;
       }
       if (added.any((a) => a.obsFrom < to && a.obsTo > from)) continue;
       final next = _ref.substring(_words[partner].start, _words[partner].end);
       if (next.isEmpty) continue;
-      final written = _fitSpan(_ref.substring(_words[left.word].start, _words[left.word].end) + next, from, to);
+      final written = _fitSpan(
+          _ref.substring(_words[left.word].start, _words[left.word].end) + next,
+          from,
+          to);
       if (written == null) continue;
       ({String form, double cost, List<({int refAt, int obs})> matches})? best;
       for (final form in alts) {
@@ -2771,7 +3103,8 @@ class Checker {
         if (consonants.contains(next[k])) {
           need++;
           final at = best.form.length + k;
-          if (best.matches.any((m) => m.refAt == at && _obs[m.obs].p == seq[at])) got++;
+          if (best.matches
+              .any((m) => m.refAt == at && _obs[m.obs].p == seq[at])) got++;
         }
       }
       if (need == 0 || got < need) continue;
@@ -2794,26 +3127,41 @@ class Checker {
     }
 
     bool phraseSpan(String s) => _phrases.any((p) {
-          if ((p.length - s.length).abs() > (p.length * 0.6).ceil() + 4) return false;
+          if ((p.length - s.length).abs() > (p.length * 0.6).ceil() + 4)
+            return false;
           final hit = alignSubstring(s, 0, s.length, p, (_) => true);
-          return hit != null && hit.start == 0 && hit.end >= s.length - 1 && hit.cost / unitCost / p.length <= _phraseMaxCost;
+          return hit != null &&
+              hit.start == 0 &&
+              hit.end >= s.length - 1 &&
+              hit.cost / unitCost / p.length <= _phraseMaxCost;
         });
 
     final visitWords = <int>{for (final v in visits) v.word};
     for (final w1 in visitWords) {
-      if (w1 < first || _words[w1].end == _words[w1].start || _ayahFirst[_ayahOf[w1]] != w1) continue;
+      if (w1 < first ||
+          _words[w1].end == _words[w1].start ||
+          _ayahFirst[_ayahOf[w1]] != w1) continue;
       final prev = _prevWord(w1);
       if (prev < 0 || _ayahOf[prev] == _ayahOf[w1]) continue;
-      final lefts = [for (final v in visits) if (v.word == prev && complete(v)) v];
-      final rights = [for (final v in visits) if (v.word == w1 && complete(v)) v];
+      final lefts = [
+        for (final v in visits)
+          if (v.word == prev && complete(v)) v
+      ];
+      final rights = [
+        for (final v in visits)
+          if (v.word == w1 && complete(v)) v
+      ];
       ({_Visit left, _Visit right})? best;
       for (final rightV in rights) {
         for (final left in lefts) {
           if (left.obsTo > rightV.obsFrom) continue;
-          if (left.stepTo != null && rightV.stepFrom != null && rightV.stepFrom! < left.stepTo!) continue;
+          if (left.stepTo != null &&
+              rightV.stepFrom != null &&
+              rightV.stepFrom! < left.stepTo!) continue;
           if (best == null ||
               rightV.obsFrom < best.right.obsFrom ||
-              (rightV.obsFrom == best.right.obsFrom && left.obsTo > best.left.obsTo)) {
+              (rightV.obsFrom == best.right.obsFrom &&
+                  left.obsTo > best.left.obsTo)) {
             best = (left: left, right: rightV);
           }
         }
@@ -2840,11 +3188,15 @@ class Checker {
       );
     }
 
-    String formed(String s) => collapseHeld([for (var i = 0; i < s.length; i++) s[i]]).join();
+    String formed(String s) =>
+        collapseHeld([for (var i = 0; i < s.length; i++) s[i]]).join();
     final fr = _frames;
 
     bool gapBlank(int from, int to) {
-      if (fr == null || fr.startFrame < 0 || from < fr.startFrame || to > fr.endFrame) return true;
+      if (fr == null ||
+          fr.startFrame < 0 ||
+          from < fr.startFrame ||
+          to > fr.endFrame) return true;
       final owns = math.log(0.5);
       for (var f = from; f < to; f++) {
         if (fr.row(f)[0] < owns) return false;
@@ -2865,7 +3217,10 @@ class Checker {
       if (_frameMs <= 0 || prev < 0 || prev + 1 >= _obs.length) return false;
       var a = _obs[prev].end + 1;
       final b = _obs[prev + 1].start;
-      if (fr != null && fr.startFrame >= 0 && a >= fr.startFrame && b <= fr.endFrame) {
+      if (fr != null &&
+          fr.startFrame >= 0 &&
+          a >= fr.startFrame &&
+          b <= fr.endFrame) {
         final id = _tokenId[_obs[prev].p];
         if (id != null && id != 0) {
           while (a < b && argmax(a) == id) {
@@ -2877,11 +3232,17 @@ class Checker {
     }
 
     bool pausalVisit(_Visit v) {
-      final iso = (_index.isolatedWordForms != null && v.word < _index.isolatedWordForms!.length)
+      final iso = (_index.isolatedWordForms != null &&
+              v.word < _index.isolatedWordForms!.length)
           ? _index.isolatedWordForms![v.word]
           : '';
-      if (iso.isEmpty || v.obsFrom < 0 || v.obsTo <= v.obsFrom || v.stepFrom == null || v.stepTo == null) return false;
-      return formed(heard(v)) == formed(iso) || formed(_stripEdge(heard(v))) == formed(_stripEdge(iso));
+      if (iso.isEmpty ||
+          v.obsFrom < 0 ||
+          v.obsTo <= v.obsFrom ||
+          v.stepFrom == null ||
+          v.stepTo == null) return false;
+      return formed(heard(v)) == formed(iso) ||
+          formed(_stripEdge(heard(v))) == formed(_stripEdge(iso));
     }
 
     bool residueClear(int at) {
@@ -2891,34 +3252,49 @@ class Checker {
       if (a < fr.startFrame || b > fr.endFrame) return true;
       for (var f = a; f < b; f++) {
         final id = argmax(f);
-        if (id != 0 && id - 1 < _inventory.length && _residueConsonant.contains(_inventory[id - 1])) return false;
+        if (id != 0 &&
+            id - 1 < _inventory.length &&
+            _residueConsonant.contains(_inventory[id - 1])) return false;
       }
       return true;
     }
 
     int? procliticCut(_Visit v) {
-      if (!procliticOnset(v.word) || v.obsFrom < 0 || v.obsTo <= v.obsFrom || v.stepFrom == null || v.stepTo == null) {
+      if (!procliticOnset(v.word) ||
+          v.obsFrom < 0 ||
+          v.obsTo <= v.obsFrom ||
+          v.stepFrom == null ||
+          v.stepTo == null) {
         return null;
       }
       final heardRaw = heard(v);
       final tails = <String>[];
-      final iso = (_index.isolatedWordForms != null && v.word < _index.isolatedWordForms!.length)
+      final iso = (_index.isolatedWordForms != null &&
+              v.word < _index.isolatedWordForms!.length)
           ? _index.isolatedWordForms![v.word]
           : '';
-      for (final full in [_ref.substring(_words[v.word].start, _words[v.word].end), iso]) {
-        if (full.isNotEmpty && 'وفبكل'.contains(full[0]) && formed(heardRaw) != formed(full)) {
+      for (final full in [
+        _ref.substring(_words[v.word].start, _words[v.word].end),
+        iso
+      ]) {
+        if (full.isNotEmpty &&
+            'وفبكل'.contains(full[0]) &&
+            formed(heardRaw) != formed(full)) {
           tails.add(full.substring(1));
         }
       }
       for (final tail in tails) {
-        final stem = (tail.isNotEmpty && _vowelSet.contains(tail[0])) ? tail.substring(1) : tail;
+        final stem = (tail.isNotEmpty && _vowelSet.contains(tail[0]))
+            ? tail.substring(1)
+            : tail;
         final wantTail = formed(tail);
         final wantStem = formed(stem);
         if (wantStem.isEmpty) continue;
         for (var i = 0; i < heardRaw.length; i++) {
           final suf = formed(heardRaw.substring(i));
           if (suf != wantTail && suf != wantStem) continue;
-          final keepsVowel = suf == wantTail && tail.isNotEmpty && _vowelSet.contains(tail[0]);
+          final keepsVowel =
+              suf == wantTail && tail.isNotEmpty && _vowelSet.contains(tail[0]);
           if (keepsVowel && !residueClear(v.obsFrom + i)) return null;
           return v.obsFrom + i;
         }
@@ -2927,27 +3303,40 @@ class Checker {
     }
 
     for (final rightWord in visitWords) {
-      if (rightWord < first || _words[rightWord].end == _words[rightWord].start || _ayahFirst[_ayahOf[rightWord]] == rightWord) {
+      if (rightWord < first ||
+          _words[rightWord].end == _words[rightWord].start ||
+          _ayahFirst[_ayahOf[rightWord]] == rightWord) {
         continue;
       }
       final prev = _prevWord(rightWord);
-      if (prev < 0 || _ayahOf[prev] != _ayahOf[rightWord] || !waqfMarked(prev)) continue;
-      final lefts = [for (final v in visits) if (v.word == prev && (complete(v) || pausalVisit(v))) v];
-      final rights = [for (final v in visits) if (v.word == rightWord && (complete(v) || procliticCut(v) != null)) v];
+      if (prev < 0 || _ayahOf[prev] != _ayahOf[rightWord] || !waqfMarked(prev))
+        continue;
+      final lefts = [
+        for (final v in visits)
+          if (v.word == prev && (complete(v) || pausalVisit(v))) v
+      ];
+      final rights = [
+        for (final v in visits)
+          if (v.word == rightWord && (complete(v) || procliticCut(v) != null)) v
+      ];
       ({_Visit left, _Visit right})? best;
       for (final rightV in rights) {
         for (final left in lefts) {
           if (left.obsTo > rightV.obsFrom) continue;
-          if (left.stepTo != null && rightV.stepFrom != null && rightV.stepFrom! < left.stepTo!) continue;
+          if (left.stepTo != null &&
+              rightV.stepFrom != null &&
+              rightV.stepFrom! < left.stepTo!) continue;
           if (best == null ||
               rightV.obsFrom < best.right.obsFrom ||
-              (rightV.obsFrom == best.right.obsFrom && left.obsTo > best.left.obsTo)) {
+              (rightV.obsFrom == best.right.obsFrom &&
+                  left.obsTo > best.left.obsTo)) {
             best = (left: left, right: rightV);
           }
         }
       }
       if (best == null) continue;
-      final cut = complete(best.right) ? best.right.obsFrom : procliticCut(best.right)!;
+      final cut =
+          complete(best.right) ? best.right.obsFrom : procliticCut(best.right)!;
       var pauseAt = best.left.obsTo - 1;
       while (pauseAt + 1 < cut && _waqfEdge.contains(_obs[pauseAt + 1].p)) {
         pauseAt++;
@@ -2974,7 +3363,8 @@ class Checker {
       );
     }
 
-    final inspectSeams = _options.seamInsertion != null || _insertionEvidence.isNotEmpty;
+    final inspectSeams =
+        _options.seamInsertion != null || _insertionEvidence.isNotEmpty;
     final seamPauses = <int>[0];
     final seamJunk = <int>[0];
     final seamUtterances = <({int from, int to})>[];
@@ -2987,7 +3377,8 @@ class Checker {
         seamPauses.add(seamPauses[i] + (runEndPause(i) ? 1 : 0));
         seamJunk.add(seamJunk[i] + (_obs[i].junk ? 1 : 0));
         if (seamPauses[i + 1] > seamPauses[i]) {
-          if (utteranceFrom >= 0) seamUtterances.add((from: utteranceFrom, to: i + 1));
+          if (utteranceFrom >= 0)
+            seamUtterances.add((from: utteranceFrom, to: i + 1));
           utteranceFrom = i + 1;
         }
       }
@@ -3002,14 +3393,26 @@ class Checker {
 
     if (inspectSeams && fr != null && fr.startFrame >= 0) {
       for (final w1 in visitWords) {
-        if (w1 < first || length(w1) == 0 || _decided.contains(w1) || (issues[w1]?.lexicon ?? false)) continue;
+        if (w1 < first ||
+            length(w1) == 0 ||
+            _decided.contains(w1) ||
+            (issues[w1]?.lexicon ?? false)) continue;
         final prev = _prevWord(w1);
         final w2 = _nextWord(w1);
-        if (prev < 0 || w2 >= _words.length || _words[prev].surah != _words[w1].surah) continue;
+        if (prev < 0 ||
+            w2 >= _words.length ||
+            _words[prev].surah != _words[w1].surah) continue;
         final innerAyah = _ayahOf[prev] == _ayahOf[w1];
-        if (innerAyah ? !waqfMarked(prev) : _ayahFirst[_ayahOf[w1]] != w1) continue;
-        final lefts = [for (final v in visits) if (v.word == prev && v.obsFrom >= 0 && v.obsTo > v.obsFrom) v];
-        final ends = [for (final v in visits) if (v.word == w2 && v.obsFrom >= 0 && v.obsTo > v.obsFrom) v];
+        if (innerAyah ? !waqfMarked(prev) : _ayahFirst[_ayahOf[w1]] != w1)
+          continue;
+        final lefts = [
+          for (final v in visits)
+            if (v.word == prev && v.obsFrom >= 0 && v.obsTo > v.obsFrom) v
+        ];
+        final ends = [
+          for (final v in visits)
+            if (v.word == w2 && v.obsFrom >= 0 && v.obsTo > v.obsFrom) v
+        ];
         _Issue? found;
         for (final left in lefts) {
           for (final end in ends) {
@@ -3019,13 +3422,18 @@ class Checker {
             final f0 = _obs[from].start;
             final f1 = _obs[to - 1].end + 1;
             if (f0 < fr.startFrame || f1 > fr.endFrame) continue;
-            if (innerAyah && seamPauses[end.obsFrom] == seamPauses[from]) continue;
-            if (!seamUtterances.any((s) => s.from >= from && s.to <= end.obsFrom)) continue;
+            if (innerAyah && seamPauses[end.obsFrom] == seamPauses[from])
+              continue;
+            if (!seamUtterances
+                .any((s) => s.from >= from && s.to <= end.obsFrom)) continue;
             final key = jsonEncode([
               w1,
               f0,
               f1,
-              [for (var i = from; i < end.obsFrom; i++) [_obs[i].p, _obs[i].start, _obs[i].end, _obs[i].junk]],
+              [
+                for (var i = from; i < end.obsFrom; i++)
+                  [_obs[i].p, _obs[i].start, _obs[i].end, _obs[i].junk]
+              ],
             ]);
             final cached = _seamExcisionCache[key];
             if (cached != null) {
@@ -3045,7 +3453,8 @@ class Checker {
             final forms = <List<String>>[
               for (final wi in [prev, w1, w2])
                 <String>{
-                  if (_words[wi].end > _words[wi].start) _ref.substring(_words[wi].start, _words[wi].end),
+                  if (_words[wi].end > _words[wi].start)
+                    _ref.substring(_words[wi].start, _words[wi].end),
                   if (_index.isolatedWordForms != null &&
                       wi < _index.isolatedWordForms!.length &&
                       _index.isolatedWordForms![wi].isNotEmpty)
@@ -3059,7 +3468,9 @@ class Checker {
               if (a < from || b > end.obsFrom) continue;
               if (seamJunk[b] != seamJunk[a]) continue;
               final said = _stripEdge(surplusNasal(sliceP(a, b)));
-              if (said.isEmpty || _lexical.surplusWord(w1, said) == null || phraseSpan(said)) continue;
+              if (said.isEmpty ||
+                  _lexical.surplusWord(w1, said) == null ||
+                  phraseSpan(said)) continue;
               if (_lexical.fragmentOfSeam(w1, said)) continue;
               final margins = excisedNeighbourMargins(
                 fr,
@@ -3069,7 +3480,8 @@ class Checker {
                 f1,
                 (_obs[a].start, _obs[b - 1].end + 1),
               );
-              if (margins == null || margins.any((m) => m < phraseSwitch)) continue;
+              if (margins == null || margins.any((m) => m < phraseSwitch))
+                continue;
               final preceding = _prevWord(prev);
               final prefixes = [
                 for (final v in visits)
@@ -3093,15 +3505,30 @@ class Checker {
               );
               final permitted = _options.seamInsertion != null
                   ? _options.seamInsertion!(candidate)
-                  : (_insertionEvidence[_insertionKey(_words[w1], said, candidate.fromFrame, candidate.toFrame)] ?? 0.0) >
+                  : (_insertionEvidence[_insertionKey(_words[w1], said,
+                              candidate.fromFrame, candidate.toFrame)] ??
+                          0.0) >
                       0.5;
               if (!permitted) continue;
-              found = _Issue(cls: 'added_word', word: w1, last: w1, obsFrom: a, obsTo: b, observed: said, lexicon: true);
+              found = _Issue(
+                  cls: 'added_word',
+                  word: w1,
+                  last: w1,
+                  obsFrom: a,
+                  obsTo: b,
+                  observed: said,
+                  lexicon: true);
               break;
             }
             _seamExcisionCache[key] = (
               until: f1,
-              span: found != null ? (from: found.obsFrom - from, to: found.obsTo - from, said: found.observed!) : null,
+              span: found != null
+                  ? (
+                      from: found.obsFrom - from,
+                      to: found.obsTo - from,
+                      said: found.observed!
+                    )
+                  : null,
             );
           }
         }
@@ -3120,12 +3547,19 @@ class Checker {
       for (final slot in visits) {
         final wi = slot.word;
         final fillers = _formulas[wi];
-        if (fillers == null || slot.obsFrom < 0 || slot.obsTo <= slot.obsFrom || slot.stepFrom == null) continue;
+        if (fillers == null ||
+            slot.obsFrom < 0 ||
+            slot.obsTo <= slot.obsFrom ||
+            slot.stepFrom == null) continue;
         if (wi < first || _decided.contains(wi)) continue;
-        if (_cursor != wi && (_lockedAyah[_ayahOf[wi]]?.wordTo ?? -1) < wi) continue;
+        if (_cursor != wi && (_lockedAyah[_ayahOf[wi]]?.wordTo ?? -1) < wi)
+          continue;
         _Visit? left;
         for (final v in visits) {
-          if (v.word == wi - 1 && v.obsTo <= slot.obsFrom && counts(v) && !_wrong(v)) {
+          if (v.word == wi - 1 &&
+              v.obsTo <= slot.obsFrom &&
+              counts(v) &&
+              !_wrong(v)) {
             left = v;
             break;
           }
@@ -3133,7 +3567,10 @@ class Checker {
         if (left == null) continue;
         _Visit? leadV;
         for (final v in visits) {
-          if (v.word == wi - 2 && v.obsTo <= left.obsFrom && counts(v) && !_wrong(v)) {
+          if (v.word == wi - 2 &&
+              v.obsTo <= left.obsFrom &&
+              counts(v) &&
+              !_wrong(v)) {
             leadV = v;
             break;
           }
@@ -3163,7 +3600,8 @@ class Checker {
         if (anyJunk) continue;
         final path = [
           for (var k = slot.stepFrom!; k < steps.length; k++)
-            if (steps[k].hasObs && steps[k].obs >= from && steps[k].obs < to) steps[k],
+            if (steps[k].hasObs && steps[k].obs >= from && steps[k].obs < to)
+              steps[k],
         ];
         if (path.length != to - from ||
             path.any((s) =>
@@ -3182,14 +3620,21 @@ class Checker {
         var best = spanLogP(phones(said), phones(written), _omissionChannel);
         String? alternative;
         for (final filler in fillers) {
-          final score = spanLogP(phones(said), phones(filler), _omissionChannel);
+          final score =
+              spanLogP(phones(said), phones(filler), _omissionChannel);
           if (score > best) {
             best = score;
             alternative = filler;
           }
         }
         if (alternative == null) continue;
-        candidates.add(_Issue(cls: 'wrong_word', word: wi, last: wi, obsFrom: from, obsTo: to, observed: said));
+        candidates.add(_Issue(
+            cls: 'wrong_word',
+            word: wi,
+            last: wi,
+            obsFrom: from,
+            obsTo: to,
+            observed: said));
       }
     }
 
@@ -3198,7 +3643,10 @@ class Checker {
       final drop = _madd.drops[m.word]!;
       _Visit? visit;
       for (final v in visits) {
-        if (v.word == m.word && v.obsFrom >= 0 && v.obsFrom <= m.consObs && v.obsTo > m.consObs) {
+        if (v.word == m.word &&
+            v.obsFrom >= 0 &&
+            v.obsFrom <= m.consObs &&
+            v.obsTo > m.consObs) {
           visit = v;
           break;
         }
@@ -3222,7 +3670,11 @@ class Checker {
       var anchored = -1;
       for (final v in visits) {
         if (v.word != prev || v.obsFrom < 0 || v.obsTo <= anchored) continue;
-        if (visits.any((u) => u.obsFrom >= 0 && u.word > prev && u.obsTo > 0 && u.obsTo <= v.obsFrom)) continue;
+        if (visits.any((u) =>
+            u.obsFrom >= 0 &&
+            u.word > prev &&
+            u.obsTo > 0 &&
+            u.obsTo <= v.obsFrom)) continue;
         anchored = v.obsTo;
       }
       final start = anchored >= 0 ? anchored : fallbackFrom;
@@ -3272,7 +3724,8 @@ class Checker {
         continue;
       }
       if (issue.cls != 'omitted_word' || issue.word != wi) continue;
-      final hasCons = phones.any((p) => consonants.contains(p) || _manner[p] == 'nasal');
+      final hasCons =
+          phones.any((p) => consonants.contains(p) || _manner[p] == 'nasal');
       if (phones.length < 2 || !hasCons) continue;
       issues[wi] = _Issue(
         cls: 'wrong_word',
@@ -3294,7 +3747,10 @@ class Checker {
       steps: steps,
       right: right,
       bound: last.keys.toSet(),
-      visits: [for (final v in visits) if (counts(v)) v],
+      visits: [
+        for (final v in visits)
+          if (counts(v)) v
+      ],
     );
   }
 
@@ -3304,7 +3760,10 @@ class Checker {
     if (next >= _words.length) return false;
     var n = 0;
     for (final s in steps) {
-      if (s.op == _StepKind.diag && s.obs >= issue.obsTo && _index.wordAt(s.ref) == next && _ref[s.ref] == _obs[s.obs].p) {
+      if (s.op == _StepKind.diag &&
+          s.obs >= issue.obsTo &&
+          _index.wordAt(s.ref) == next &&
+          _ref[s.ref] == _obs[s.obs].p) {
         n++;
       }
     }
@@ -3317,7 +3776,10 @@ class Checker {
     if (visits.isEmpty || visits.last.word <= o.issue.last) return false;
     final after = <int>{};
     for (final v in visits) {
-      if (v.word <= o.issue.last || v.obsFrom < 0 || _obs[v.obsFrom].start * _frameMs < o.sinceMs || _wrong(v)) {
+      if (v.word <= o.issue.last ||
+          v.obsFrom < 0 ||
+          _obs[v.obsFrom].start * _frameMs < o.sinceMs ||
+          _wrong(v)) {
         continue;
       }
       after.add(v.word);
@@ -3338,7 +3800,8 @@ class Checker {
       }
     }
     if (hiW < loW) return const [];
-    List<int> ids(String s) => [for (var i = 0; i < s.length; i++) _tokenId[s[i]] ?? 0];
+    List<int> ids(String s) =>
+        [for (var i = 0; i < s.length; i++) _tokenId[s[i]] ?? 0];
 
     ({int from, int to})? covered(int start, int length) {
       final w0 = _words[start].start;
@@ -3382,7 +3845,8 @@ class Checker {
       return entryDiag && exitDiag && to > from ? (from: from, to: to) : null;
     }
 
-    String collapse(String t) => collapseHeld([for (var i = 0; i < t.length; i++) t[i]]).join();
+    String collapse(String t) =>
+        collapseHeld([for (var i = 0; i < t.length; i++) t[i]]).join();
 
     double switchedClarity(ParallelPath path, ({int from, int to}) span) {
       final heard = _obs.sublist(span.from, span.to);
@@ -3392,11 +3856,14 @@ class Checker {
       final sCol = collapse(said);
       final off = <int>{
         for (final o in edit_align.align(path.written, said))
-          if (o.op == edit_align.AlignOpKind.sub || o.op == edit_align.AlignOpKind.ins) o.obsAt,
+          if (o.op == edit_align.AlignOpKind.sub ||
+              o.op == edit_align.AlignOpKind.ins)
+            o.obsAt,
       };
       final on = <double>[
         for (final o in edit_align.align(path.alt, said))
-          if (o.op == edit_align.AlignOpKind.match && off.contains(o.obsAt)) heard[o.obsAt].conf,
+          if (o.op == edit_align.AlignOpKind.match && off.contains(o.obsAt))
+            heard[o.obsAt].conf,
       ];
       if (on.isNotEmpty) {
         var sum = 0.0;
@@ -3405,7 +3872,10 @@ class Checker {
         }
         return sum / on.length;
       }
-      int edits(String a, String b) => edit_align.align(a, b).where((o) => o.op != edit_align.AlignOpKind.match).length;
+      int edits(String a, String b) => edit_align
+          .align(a, b)
+          .where((o) => o.op != edit_align.AlignOpKind.match)
+          .length;
       return edits(aCol, sCol) < edits(wCol, sCol) ? 1.0 : 0.0;
     }
 
@@ -3414,7 +3884,12 @@ class Checker {
     for (var w = loW; w <= hiW; w++) {
       final paths = _parallels[w];
       if (paths == null || taken.contains(w) || _decided.contains(w)) continue;
-      ({ParallelPath path, ({int from, int to}) span, double margin, double need})? best;
+      ({
+        ParallelPath path,
+        ({int from, int to}) span,
+        double margin,
+        double need
+      })? best;
       for (final path in paths) {
         final span = covered(path.start, 4);
         if (span == null) continue;
@@ -3438,8 +3913,11 @@ class Checker {
         }
         if (heardN < 4 || speech / heardN < phrasePeak) continue;
         final margin = fr.nll(ids(collapse(path.written)), f0, f1) - altNll;
-        final need = switchedClarity(path, span) < _unsure ? 2.0 * _supportMargin : phraseSwitch;
-        if (!(margin >= need) || (best != null && margin <= best.margin)) continue;
+        final need = switchedClarity(path, span) < _unsure
+            ? 2.0 * _supportMargin
+            : phraseSwitch;
+        if (!(margin >= need) || (best != null && margin <= best.margin))
+          continue;
         best = (path: path, span: span, margin: margin, need: need);
       }
       if (best == null) continue;
@@ -3452,14 +3930,16 @@ class Checker {
         obsTo: best.span.to,
         observed: best.path.altWord,
         supportRange: (best.span.from, best.span.to),
-        phrase: _PhraseSpec(written: best.path.written, alt: best.path.alt, need: best.need),
+        phrase: _PhraseSpec(
+            written: best.path.written, alt: best.path.alt, need: best.need),
       ));
     }
     return out;
   }
 
   void _evaluate(List<CheckerEvent> out, bool isFinal) {
-    if (_watching.isNotEmpty && (isFinal || (_cursor >= 0 && !_spanStillOpen(_cursor)))) {
+    if (_watching.isNotEmpty &&
+        (isFinal || (_cursor >= 0 && !_spanStillOpen(_cursor)))) {
       _resolveWatching();
       _releaseFrozen(out, false);
     }
@@ -3471,10 +3951,13 @@ class Checker {
     _noteLock();
     final issues = judged?.issues ?? <int, _Issue>{};
     if (beforeGap != null &&
-        (_pendingGap == null || beforeGap.left != _pendingGap!.left || beforeGap.right != _pendingGap!.right)) {
+        (_pendingGap == null ||
+            beforeGap.left != _pendingGap!.left ||
+            beforeGap.right != _pendingGap!.right)) {
       _closeGap(out, issues, beforeGap.left, beforeGap.right, true);
     }
-    if (_pendingGap != null) _closeGap(out, issues, _pendingGap!.left, _pendingGap!.right, isFinal);
+    if (_pendingGap != null)
+      _closeGap(out, issues, _pendingGap!.left, _pendingGap!.right, isFinal);
     _keepLedger(issues);
 
     final bound = judged?.bound ?? const <int>{};
@@ -3482,7 +3965,8 @@ class Checker {
       for (final entry in issues.entries.toList()) {
         final wi = entry.key;
         final issue = entry.value;
-        if (issue.cls != 'skipped_passage' || _ledgerSpans.containsKey(wi)) continue;
+        if (issue.cls != 'skipped_passage' || _ledgerSpans.containsKey(wi))
+          continue;
         for (final last in _ledgerSpans.values) {
           if (issue.word <= last) continue;
           var same = true;
@@ -3523,7 +4007,9 @@ class Checker {
         }
       }
       if (existing != null &&
-          !(existing.cls == 'omitted_word' && existing.word == candidate.word && existing.last == candidate.word)) {
+          !(existing.cls == 'omitted_word' &&
+              existing.word == candidate.word &&
+              existing.last == candidate.word)) {
         continue;
       }
       if (_supported(candidate, true) != true) continue;
@@ -3532,18 +4018,23 @@ class Checker {
     }
 
     if (judged != null) {
-      final visitSpans = [for (final v in judged.visits) SwapTailSpan(v.obsFrom, v.obsTo)];
+      final visitSpans = [
+        for (final v in judged.visits) SwapTailSpan(v.obsFrom, v.obsTo)
+      ];
       for (final entry in issues.entries.toList()) {
         final wi = entry.key;
         final added = entry.value;
-        if (added.cls != 'added_word' || added.lexicon || _decided.contains(wi)) continue;
+        if (added.cls != 'added_word' || added.lexicon || _decided.contains(wi))
+          continue;
         final wrong = issues[_prevWord(wi)];
         if (wrong == null || wrong.cls != 'wrong_word') continue;
         final location = _toRef(wrong.word);
         CheckerEvent? confirmed;
         if (_decided.contains(wrong.word)) {
           for (final e in _emitted) {
-            if (e.state == 'confirmed' && e.errorClass == 'wrong_word' && e.location == location) {
+            if (e.state == 'confirmed' &&
+                e.errorClass == 'wrong_word' &&
+                e.location == location) {
               confirmed = e;
               break;
             }
@@ -3606,7 +4097,8 @@ class Checker {
       final wi = entry.key;
       final issue = entry.value;
       if (_open.containsKey(wi) || _decided.contains(wi)) continue;
-      if (issue.cls == 'skipped_passage' && _overlapsConfirmedSkip(issue.word, issue.last)) continue;
+      if (issue.cls == 'skipped_passage' &&
+          _overlapsConfirmedSkip(issue.word, issue.last)) continue;
       final o = _Open(
         id: '${_words[wi].surah}:${_words[wi].ayah}:${_words[wi].word}#${++_seq}',
         issue: issue,
@@ -3619,7 +4111,8 @@ class Checker {
 
     for (final o in _open.values.toList()) {
       final issue = o.issue;
-      final omission = issue.cls == 'omitted_word' || issue.cls == 'skipped_passage';
+      final omission =
+          issue.cls == 'omitted_word' || issue.cls == 'skipped_passage';
       final followed = issue.pairOnset || _onset(_steps, issue);
       final past = head != issue.word || (issue.pairOnset && isFinal);
       final bool confirmReady;
@@ -3629,7 +4122,10 @@ class Checker {
       } else {
         final delayMs = (c as CheckerConfirmDelay).ms;
         confirmReady = _nowMs - o.sinceMs >= delayMs ||
-            (isFinal && _declared && (!_latched || _policy.finaliseFree) && right.any((wi) => wi > issue.last));
+            (isFinal &&
+                _declared &&
+                (!_latched || _policy.finaliseFree) &&
+                right.any((wi) => wi > issue.last));
       }
       final due = omission
           ? isFinal || _ayahOf[reached] >= _ayahOf[issue.last] + 2
@@ -3639,14 +4135,21 @@ class Checker {
         _decide(o, out);
       } else if (isFinal) {
         _decide(o, out, 'uncertain');
-      } else if (omission && _omissionDue && !o.due && _declared && !_latched && judged != null && _readOnPast(o, judged.visits)) {
+      } else if (omission &&
+          _omissionDue &&
+          !o.due &&
+          _declared &&
+          !_latched &&
+          judged != null &&
+          _readOnPast(o, judged.visits)) {
         o.due = true;
         out.add(_event(o, 'suspected'));
       }
     }
 
     if (_latched && _passage != null) {
-      _passage!.from = math.max(_passage!.from, _ayahFirst[math.max(0, _ayahOf[_anchor!] - 1)]);
+      _passage!.from = math.max(
+          _passage!.from, _ayahFirst[math.max(0, _ayahOf[_anchor!] - 1)]);
       _passage!.to = math.max(_passage!.to, math.max(_furthest, _anchor!));
     }
     if (!isFinal && _obs.length > _maxWindow) _commit(_steps, out);
@@ -3660,7 +4163,10 @@ class Checker {
       final s = steps[k];
       if (s.op != _StepKind.diag || s.obs >= limit) continue;
       final next = k + 1 < steps.length ? steps[k + 1] : null;
-      if (_wordStarts.contains(s.ref + 1) && next != null && next.op == _StepKind.diag && next.ref == s.ref + 1) {
+      if (_wordStarts.contains(s.ref + 1) &&
+          next != null &&
+          next.op == _StepKind.diag &&
+          next.ref == s.ref + 1) {
         cut = s.obs + 1;
         at = s.ref + 1;
       }
@@ -3668,11 +4174,13 @@ class Checker {
     if (cut < 0) return;
     final floor = _obs[cut].start;
     for (final b in _maddNow(steps).baseline) {
-      if (b.frame < floor && !_pastMadd.any((p) => p.frame == b.frame)) _pastMadd.add(b);
+      if (b.frame < floor && !_pastMadd.any((p) => p.frame == b.frame))
+        _pastMadd.add(b);
     }
     final word = _index.wordAt(at);
     for (final o in _open.values.toList()) {
-      if (o.issue.word < word && _heldSlot(o.issue.word)) _freezeSlot(o.issue.word, o);
+      if (o.issue.word < word && _heldSlot(o.issue.word))
+        _freezeSlot(o.issue.word, o);
     }
     for (final o in _open.values.toList()) {
       if (o.issue.word < word && !_heldSlot(o.issue.word)) _decide(o, out);
@@ -3690,7 +4198,9 @@ class Checker {
                 observed: union.observed,
               )
             : null,
-        supportRange: range != null ? (math.max(0, range.$1 - cut), math.max(0, range.$2 - cut)) : null,
+        supportRange: range != null
+            ? (math.max(0, range.$1 - cut), math.max(0, range.$2 - cut))
+            : null,
       );
     }
     _obs = _obs.sublist(cut);
@@ -3749,7 +4259,10 @@ class Checker {
         continue;
       }
       if (_declared) {
-        if (end - start + 1 < _jumpWords || !_offPassage(start) || !_offPassage(end) || _fitsPassage(start, end)) {
+        if (end - start + 1 < _jumpWords ||
+            !_offPassage(start) ||
+            !_offPassage(end) ||
+            _fitsPassage(start, end)) {
           continue;
         }
         if (_latched) {
@@ -3800,7 +4313,9 @@ class Checker {
     final aux = _index.aux;
     if (dur == null || !_heads.hasTiming || aux == null) return;
     for (final s in _steps) {
-      if (s.op != _StepKind.diag || s.obs + 1 >= _obs.length || _ref[s.ref] != _obs[s.obs].p) continue;
+      if (s.op != _StepKind.diag ||
+          s.obs + 1 >= _obs.length ||
+          _ref[s.ref] != _obs[s.obs].p) continue;
       final p = _ref[s.ref];
       final token = _tokenId[p];
       if (token == null || token == 0) continue;
@@ -3821,7 +4336,8 @@ class Checker {
           token: token,
           from: from,
           to: to,
-          maddClass: kind == DurationKind.madd ? int.tryParse(aux.madd[s.ref]) : null,
+          maddClass:
+              kind == DurationKind.madd ? int.tryParse(aux.madd[s.ref]) : null,
         ));
       }
     }
@@ -3859,7 +4375,8 @@ class Checker {
       if (split.boundaries.isNotEmpty) {
         _boundaryFrames = [..._boundaryFrames, ...split.boundaries];
         if (_boundaryFrames.length > 512) {
-          _boundaryFrames = _boundaryFrames.sublist(_boundaryFrames.length - 512);
+          _boundaryFrames =
+              _boundaryFrames.sublist(_boundaryFrames.length - 512);
         }
       }
     }
@@ -3868,15 +4385,20 @@ class Checker {
       final seams = p.seamInsertions;
       if (seams == null) continue;
       for (final m in seams) {
-        if (m.marginal.isFinite && m.marginal >= 0.0 && m.marginal <= 1.0 && m.toFrame > m.fromFrame) {
+        if (m.marginal.isFinite &&
+            m.marginal >= 0.0 &&
+            m.marginal <= 1.0 &&
+            m.toFrame > m.fromFrame) {
           final key = _insertionKey(m.word, m.observed, m.fromFrame, m.toFrame);
-          _insertionEvidence[key] = math.max(_insertionEvidence[key] ?? 0.0, m.marginal);
+          _insertionEvidence[key] =
+              math.max(_insertionEvidence[key] ?? 0.0, m.marginal);
         }
       }
     }
     final out = <CheckerEvent>[];
     _frameMs = ev.frameMs;
-    if (_frames != null && ev.posteriors != null) _frames.append(ev.posteriors!);
+    if (_frames != null && ev.posteriors != null)
+      _frames.append(ev.posteriors!);
     final next = _track(events, out);
     final before = _obs.length;
     for (final p in ev.phonemes) {
@@ -3896,7 +4418,8 @@ class Checker {
     }
     if (_frames != null && _obs.isNotEmpty) {
       final floor = _ledgerFloor();
-      final dropAt = floor == null ? _obs[0].start : math.min(_obs[0].start, floor);
+      final dropAt =
+          floor == null ? _obs[0].start : math.min(_obs[0].start, floor);
       _frames.dropBefore(dropAt);
       if (_heads.hasAny) _heads.dropBefore(dropAt);
     }
@@ -3915,7 +4438,9 @@ class Checker {
   /// Confirmed mistakes (plus resolved ones if `policy.countResolved` is enabled).
   List<CheckerEvent> mistakes() => [
         for (final e in _emitted)
-          if (e.state == 'confirmed' || (_policy.countResolved && e.state == 'resolved')) e,
+          if (e.state == 'confirmed' ||
+              (_policy.countResolved && e.state == 'resolved'))
+            e,
       ];
 
   /// Tilawa-v2: speaker-rate-normalized madd/gemination duration ratios measured so far.

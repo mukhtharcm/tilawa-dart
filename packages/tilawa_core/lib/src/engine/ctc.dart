@@ -30,7 +30,8 @@ class PosteriorFrames {
       );
     }
     if (_k != 0 && p.k != _k) {
-      throw EvidenceError('Posterior k changed from $_k to ${p.k} within a session');
+      throw EvidenceError(
+          'Posterior k changed from $_k to ${p.k} within a session');
     }
     if (_start != -1 && p.startFrame != endFrame) {
       throw EvidenceError(
@@ -40,7 +41,8 @@ class PosteriorFrames {
     for (var i = 0; i < p.ids.length; i++) {
       final id = p.ids[i];
       if (id < 0 || id > size) {
-        throw EvidenceError('Posterior token id $id is outside the inventory\'s 0..$size');
+        throw EvidenceError(
+            'Posterior token id $id is outside the inventory\'s 0..$size');
       }
     }
     if (_start == -1) _start = p.startFrame;
@@ -179,7 +181,10 @@ List<Int32List>? _repeatBack(List<(int, int)>? repeats, int l) {
   for (final (start, end) in repeats) {
     if (start < 0 || end < start || end >= l) continue;
     void add(int state) {
-      if (state < 0 || state >= sLen || state == 2 * start + 1 || !seen[start].add(state)) return;
+      if (state < 0 ||
+          state >= sLen ||
+          state == 2 * start + 1 ||
+          !seen[start].add(state)) return;
       lists[start].add(state);
       any = true;
     }

@@ -47,7 +47,8 @@ class AyahRef {
 class ReferenceWord extends WordRef {
   final int start;
   final int end;
-  const ReferenceWord(super.surah, super.ayah, super.word, this.start, this.end);
+  const ReferenceWord(
+      super.surah, super.ayah, super.word, this.start, this.end);
 }
 
 const Map<String, String> _legacyToAtomic = {
@@ -94,7 +95,8 @@ String normalizePhonemesForReference(String phonemes, ReferenceIndex index) {
 }
 
 String? _plainOnset(String connected, String? iso) {
-  if (connected.isEmpty || iso == null || iso.isEmpty || connected[0] != iso[0]) return null;
+  if (connected.isEmpty || iso == null || iso.isEmpty || connected[0] != iso[0])
+    return null;
   int run(String s) {
     var n = 1;
     while (n < s.length && s[n] == s[0]) {
@@ -158,8 +160,8 @@ class ReferenceIndex {
   }
 
   /// Loads a `ref-v2` or `ref-v3` reference asset from gzip-compressed JSON bytes.
-  static ReferenceIndex fromGzipBytes(List<int> gzBytes) =>
-      loadReferenceIndex(jsonDecode(utf8.decode(gzip.decode(gzBytes))) as Map<String, dynamic>);
+  static ReferenceIndex fromGzipBytes(List<int> gzBytes) => loadReferenceIndex(
+      jsonDecode(utf8.decode(gzip.decode(gzBytes))) as Map<String, dynamic>);
 
   /// Loads a `ref-v2` or `ref-v3` reference asset from a JSON string.
   static ReferenceIndex fromJsonString(String jsonStr) =>
@@ -264,8 +266,12 @@ ReferenceIndex _loadV3(Map<String, dynamic> asset) {
 
       final last = i == w.length - 1;
       final wasl = last && we.isNotEmpty && we != connected ? we : null;
-      final waqfI = i < waqfRaw.length ? (waqfRaw[i] as List).cast<String>() : const <String>[];
-      final isoI = i < isoRaw.length ? (isoRaw[i] as List).cast<String>() : const <String>[];
+      final waqfI = i < waqfRaw.length
+          ? (waqfRaw[i] as List).cast<String>()
+          : const <String>[];
+      final isoI = i < isoRaw.length
+          ? (isoRaw[i] as List).cast<String>()
+          : const <String>[];
 
       final forms = <String>{};
       if (connected.isNotEmpty) forms.add(connected);

@@ -1,6 +1,6 @@
 name: tilawa_flutter
 description: On-device Quran recitation tracking and mistake checking for Flutter (Tilawa v2 via ONNX Runtime, re-exports tilawa_core).
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/mukhtharcm/tilawa-dart/tree/main/packages/tilawa_flutter
 issue_tracker: https://github.com/mukhtharcm/tilawa-dart/issues
 topics:

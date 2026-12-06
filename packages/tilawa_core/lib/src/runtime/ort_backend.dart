@@ -38,7 +38,8 @@ abstract interface class OrtSessionBackend {
   List<String> get outputNames;
 
   /// Allocates a float32 tensor in the backend.
-  Future<OrtTensorHandle> createFloat32Tensor(Float32List data, List<int> shape);
+  Future<OrtTensorHandle> createFloat32Tensor(
+      Float32List data, List<int> shape);
 
   /// Allocates an int64 tensor in the backend.
   Future<OrtTensorHandle> createInt64Tensor(Int64List data, List<int> shape);

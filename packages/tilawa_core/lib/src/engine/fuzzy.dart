@@ -11,24 +11,48 @@ const int _lengthChange = 2;
 const int _confusableCost = 5;
 const int _shortVowelCost = 5;
 
-const Set<String> _maddLetters = {'\u0627', '\u06e6', '\u06e5', 'A', 'I', 'U', 'aa', 'ii', 'uu'};
+const Set<String> _maddLetters = {
+  '\u0627',
+  '\u06e6',
+  '\u06e5',
+  'A',
+  'I',
+  'U',
+  'aa',
+  'ii',
+  'uu'
+};
 const Set<String> _shortVowels = {'\u064e', '\u064f', '\u0650', 'a', 'i', 'u'};
 const String _wordBoundary = '|';
 
-const List<String> _confusablePairs = ['هح', 'عء', 'صس', 'ضد', 'طت', 'قك', 'ذز', 'ثس'];
+const List<String> _confusablePairs = [
+  'هح',
+  'عء',
+  'صس',
+  'ضد',
+  'طت',
+  'قك',
+  'ذز',
+  'ثس'
+];
 final Set<String> _confusable = {
-  for (final pair in _confusablePairs) ...[pair[0] + pair[1], pair[1] + pair[0]],
+  for (final pair in _confusablePairs) ...[
+    pair[0] + pair[1],
+    pair[1] + pair[0]
+  ],
 };
 
 /// Plain Arabic consonants (no vowel, madd, ghunna or qalqalah mark).
 final Set<String> consonants = {
-  for (var i = 0; i < 'ءبتثجحخدذرزسشصضطظعغفقكلمنهوي'.length; i++) 'ءبتثجحخدذرزسشصضطظعغفقكلمنهوي'[i],
+  for (var i = 0; i < 'ءبتثجحخدذرزسشصضطظعغفقكلمنهوي'.length; i++)
+    'ءبتثجحخدذرزسشصضطظعغفقكلمنهوي'[i],
 };
 
 int subCost(String ref, String obs) {
   if (ref == obs) return 0;
   if (_confusable.contains(ref + obs)) return _confusableCost;
-  if (_shortVowels.contains(ref) && _shortVowels.contains(obs)) return _shortVowelCost;
+  if (_shortVowels.contains(ref) && _shortVowels.contains(obs))
+    return _shortVowelCost;
   return unitCost;
 }
 
@@ -91,7 +115,8 @@ int insertionCost(String ref, int at, String p, [int? end]) {
   return _indelCost(p, _isLengthening(p, math.max(before, after) + 1));
 }
 
-int deletionCost(String ref, int at) => _indelCost(ref[at], _isLengthening(ref[at], _runAt(ref, at)));
+int deletionCost(String ref, int at) =>
+    _indelCost(ref[at], _isLengthening(ref[at], _runAt(ref, at)));
 
 class SpanAlignment {
   final int start;
@@ -232,11 +257,15 @@ List<({int start, double bound})> fitBounds(
       }
       final r = ref[s + depth];
       var l = k + 1;
-      while (l < b && starts[l] + depth < endOf(starts[l]) && ref[starts[l] + depth] == r) {
+      while (l < b &&
+          starts[l] + depth < endOf(starts[l]) &&
+          ref[starts[l] + depth] == r) {
         l++;
       }
       final one = l - k == 1;
-      final del = one ? deletionCost(ref, s + depth).toDouble() : _indelFloor(r).toDouble();
+      final del = one
+          ? deletionCost(ref, s + depth).toDouble()
+          : _indelFloor(r).toDouble();
       final sub = subRow(r);
       final at = s + depth + 1;
       final before = ref[at - 1];
@@ -250,7 +279,9 @@ List<({int start, double bound})> fitBounds(
         final ins = next[j - 1] +
             (!one
                 ? floor[j - 1]
-                : (p == before || p == after ? insertionCost(ref, at, p, e).toDouble() : plain[j - 1]));
+                : (p == before || p == after
+                    ? insertionCost(ref, at, p, e).toDouble()
+                    : plain[j - 1]));
         if (ins < v) v = ins;
         next[j] = v;
         if (v < minVal) minVal = v;
@@ -282,10 +313,13 @@ SpanAlignment? alignSubstring(
   final d = Float64List((n + 1) * w);
   int at(int i, int j) => i * w + j;
   String r(int i) => ref[lo + i - 1];
-  double insCost(int i, int j) => insertionCost(ref, lo + i, obs[j - 1], hi) + _edit;
+  double insCost(int i, int j) =>
+      insertionCost(ref, lo + i, obs[j - 1], hi) + _edit;
   double delCost(int i) => deletionCost(ref, lo + i - 1) + _edit;
-  double sub(int i, int j) => r(i) == obs[j - 1] ? 0.0 : subCost(r(i), obs[j - 1]) + _edit;
-  double startCost(int i) => isStart(lo + i) ? 0.0 : (strictStart ? _inf : midWordStart.toDouble());
+  double sub(int i, int j) =>
+      r(i) == obs[j - 1] ? 0.0 : subCost(r(i), obs[j - 1]) + _edit;
+  double startCost(int i) =>
+      isStart(lo + i) ? 0.0 : (strictStart ? _inf : midWordStart.toDouble());
 
   final skip = Float64List(m + 1)..fillRange(0, m + 1, _inf);
   skip[0] = 0.0;

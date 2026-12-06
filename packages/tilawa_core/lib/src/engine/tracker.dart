@@ -56,7 +56,8 @@ const double _repeatMaxCost = 0.15;
 
 final RegExp _writtenMarksRe = RegExp(r'[\u0640\u0653\u06D6-\u06ED]');
 
-int _ayahCompare(int s1, int a1, int s2, int a2) => s1 != s2 ? s1 - s2 : a1 - a2;
+int _ayahCompare(int s1, int a1, int s2, int a2) =>
+    s1 != s2 ? s1 - s2 : a1 - a2;
 int _refOrder(WordRef a, WordRef b) {
   final c = _ayahCompare(a.surah, a.ayah, b.surah, b.ayah);
   return c != 0 ? c : a.word - b.word;
@@ -89,7 +90,9 @@ class IssueDropFit {
 
 int? anchorFitCost(String reference, String heard) {
   if (reference.isEmpty || heard.isEmpty) return null;
-  final fit = alignSubstring(reference, 0, reference.length, heard, (offset) => offset == 0, strictStart: true);
+  final fit = alignSubstring(
+      reference, 0, reference.length, heard, (offset) => offset == 0,
+      strictStart: true);
   return fit?.cost;
 }
 
@@ -158,7 +161,9 @@ class DestinationWord {
   double minSeparation = commitMinSeparation,
   double separationScale = commitSeparationScale,
 ]) {
-  final words = heard.where((h) => h.heard.isNotEmpty && h.destination.isNotEmpty).toList();
+  final words = heard
+      .where((h) => h.heard.isNotEmpty && h.destination.isNotEmpty)
+      .toList();
   if (words.isEmpty || anchorWords.isEmpty) return null;
   ({int count, double total})? best;
   for (var ins = 0; ins < words.length; ins++) {
@@ -185,7 +190,8 @@ class DestinationWord {
         break;
       }
       final gain = (hyp - dest) / unitCost;
-      final margin = commitMargin(h.heard.length, minSeparation, separationScale);
+      final margin =
+          commitMargin(h.heard.length, minSeparation, separationScale);
       if (gain >= margin || (dest == 0 && gain >= minSeparation)) count++;
       total += hyp;
     }
@@ -197,13 +203,15 @@ class DestinationWord {
 }
 
 /// Strips posteriors from listener evidence before feeding the tracker.
-PhonemeEvidence trackerInput(PhonemeEvidence evidence) => evidence.copyWith(clearPosteriors: true);
+PhonemeEvidence trackerInput(PhonemeEvidence evidence) =>
+    evidence.copyWith(clearPosteriors: true);
 
 class TrackerPrior {
   final int surah;
   final int ayah;
   final double weight;
-  const TrackerPrior({required this.surah, required this.ayah, required this.weight});
+  const TrackerPrior(
+      {required this.surah, required this.ayah, required this.weight});
 }
 
 class TrackerPriorRange {
@@ -288,10 +296,13 @@ Int32List _ayahOpenings(ReferenceIndex index) {
   final openings = <({int offset, String text})>[];
   ReferenceWord? last;
   for (final w in index.words) {
-    if (w.end <= w.start || (last != null && last.surah == w.surah && last.ayah == w.ayah)) continue;
+    if (w.end <= w.start ||
+        (last != null && last.surah == w.surah && last.ayah == w.ayah))
+      continue;
     last = w;
     final end = math.min(index.phonemes.length, w.start + _fitReach);
-    openings.add((offset: w.start, text: index.phonemes.substring(w.start, end)));
+    openings
+        .add((offset: w.start, text: index.phonemes.substring(w.start, end)));
   }
   mergeSort(openings, compare: (a, b) {
     final c = a.text.compareTo(b.text);
@@ -377,7 +388,8 @@ class _OnsetFits {
   final Map<int, GrowingFit> rivals = {};
   bool? other;
 
-  _OnsetFits({required this.cut, required this.declared, required this.phrases});
+  _OnsetFits(
+      {required this.cut, required this.declared, required this.phrases});
 }
 
 class _OpeningContest {
@@ -454,7 +466,7 @@ class Tracker {
   PositionEvent? _lockEvent;
   bool _emittedSinceLock = false;
   bool _weak = false;
-  ({ _Match m, int held })? _pending;
+  ({_Match m, int held})? _pending;
   bool _reacquiring = false;
   PositionEvent? _holding;
   bool _everLocked = false;
@@ -506,11 +518,14 @@ class Tracker {
 
   Tracker(this.index, [this.options = const TrackerOptions()]) {
     _memorization = options.mode == 'memorization';
-    int findWord(WordRef r) =>
-        index.words.indexWhere((w) => w.surah == r.surah && w.ayah == r.ayah && w.word == r.word);
+    int findWord(WordRef r) => index.words.indexWhere(
+        (w) => w.surah == r.surah && w.ayah == r.ayah && w.word == r.word);
     _passage = options.passage == null
         ? null
-        : (from: findWord(options.passage!.from), to: findWord(options.passage!.to));
+        : (
+            from: findWord(options.passage!.from),
+            to: findWord(options.passage!.to)
+          );
     final refOpt = options.refinements;
     _declaredStart = _memorization && refOpt.declaredStart;
     _declaredLeadIn = _declaredStart && refOpt.declaredLeadIn;
@@ -521,7 +536,10 @@ class Tracker {
     _passageWindow = _memorization && refOpt.passageWindow;
     _restartNoEntry = refOpt.restartNoEntry;
 
-    if (_passageWindow && _passage != null && _passage.from >= 0 && _passage.to >= _passage.from) {
+    if (_passageWindow &&
+        _passage != null &&
+        _passage.from >= 0 &&
+        _passage.to >= _passage.from) {
       _bounds = (
         from: _passage.from,
         to: _passage.to,
@@ -535,12 +553,16 @@ class Tracker {
     }
 
     _wordStarts = {for (final w in index.words) w.start};
-    final fatiha = index.words.where((w) => w.surah == 1 && w.ayah == 1).toList();
+    final fatiha =
+        index.words.where((w) => w.surah == 1 && w.ayah == 1).toList();
     _fatihaStart = fatiha.isNotEmpty ? fatiha.first.start : -1;
-    _basmala = fatiha.isNotEmpty ? index.phonemes.substring(fatiha.first.start, fatiha.last.end) : '';
+    _basmala = fatiha.isNotEmpty
+        ? index.phonemes.substring(fatiha.first.start, fatiha.last.end)
+        : '';
     final f2Idx = index.words.indexWhere((w) => w.surah == 1 && w.ayah == 2);
     _fatihaAyah2 = f2Idx >= 0 ? index.words[f2Idx].start : -1;
-    _fatihaRabbi = index.words.indexWhere((w) => w.surah == 1 && w.ayah == 2 && w.word == 3);
+    _fatihaRabbi = index.words
+        .indexWhere((w) => w.surah == 1 && w.ayah == 2 && w.word == 3);
 
     _tokenIds = {};
     var tid = 1;
@@ -550,7 +572,9 @@ class Tracker {
     _boundaryToken = index.boundary;
     _boundaryId = _boundaryToken != null ? _tokenIds[_boundaryToken] : null;
     final useHyps = options.hypothesesEnabled ?? (_boundaryToken != null);
-    _hyps = useHyps ? Hypotheses(options.hypothesisOptions ?? const HypothesisOptions()) : null;
+    _hyps = useHyps
+        ? Hypotheses(options.hypothesisOptions ?? const HypothesisOptions())
+        : null;
     _allSpans = slotSpans(index);
 
     if (options.phrases != null) {
@@ -566,8 +590,11 @@ class Tracker {
 
     if (_declaredStart && options.passage != null) {
       final p = options.passage!.from;
-      final wi = index.words.indexWhere((x) => x.surah == p.surah && x.ayah == p.ayah && x.word == p.word);
-      _declaredOffset = wi >= 0 && index.words[wi].end > index.words[wi].start ? index.words[wi].start : -1;
+      final wi = index.words.indexWhere(
+          (x) => x.surah == p.surah && x.ayah == p.ayah && x.word == p.word);
+      _declaredOffset = wi >= 0 && index.words[wi].end > index.words[wi].start
+          ? index.words[wi].start
+          : -1;
     } else {
       _declaredOffset = -1;
     }
@@ -575,11 +602,13 @@ class Tracker {
     _openingPhrases = _declaredOffset >= 0 && _declaredOffset == _fatihaStart
         ? _phraseList.where((ph) => ph.name != 'basmala').toList()
         : _phraseList;
-    _longestPhrase = _openingPhrases.fold<int>(0, (m, ph) => math.max(m, ph.p.length));
+    _longestPhrase =
+        _openingPhrases.fold<int>(0, (m, ph) => math.max(m, ph.p.length));
 
     if (_declaredOffset >= 0 && options.passage != null) {
       final p = options.passage!.from;
-      final wi = index.words.indexWhere((x) => x.surah == p.surah && x.ayah == p.ayah && x.end > x.start);
+      final wi = index.words.indexWhere(
+          (x) => x.surah == p.surah && x.ayah == p.ayah && x.end > x.start);
       _declaredAyah = wi >= 0 ? index.words[wi].start : -1;
     } else {
       _declaredAyah = -1;
@@ -589,7 +618,10 @@ class Tracker {
         ? _declaredMin
         : math.max(
             _confirm,
-            math.min(_declaredMin, index.words[_declaredFirst].end - index.words[_declaredFirst].start),
+            math.min(
+                _declaredMin,
+                index.words[_declaredFirst].end -
+                    index.words[_declaredFirst].start),
           );
 
     if (_declaredFirst < 0) {
@@ -621,7 +653,8 @@ class Tracker {
 
     if (_declaredMove && options.passage != null) {
       final to = options.passage!.to;
-      var end = index.words.indexWhere((w) => w.surah == to.surah && w.ayah == to.ayah && w.word == to.word);
+      var end = index.words.indexWhere(
+          (w) => w.surah == to.surah && w.ayah == to.ayah && w.word == to.word);
       if (end >= 0) {
         while (end + 1 < index.words.length &&
             index.words[end + 1].surah == to.surah &&
@@ -637,9 +670,13 @@ class Tracker {
 
   bool _isWordStart(int offset) => _wordStarts.contains(offset);
   bool _boundedAt(int offset) =>
-      _bounds != null && offset >= _bounds.phonemes.from && offset <= _bounds.phonemes.to;
+      _bounds != null &&
+      offset >= _bounds.phonemes.from &&
+      offset <= _bounds.phonemes.to;
   bool _isPause(int end, int start) =>
-      _frameMs != null && _frameMs! > 0 && start - end - 1 >= minGapFrames(_frameMs!);
+      _frameMs != null &&
+      _frameMs! > 0 &&
+      start - end - 1 >= minGapFrames(_frameMs!);
 
   WordRef _ref(int i) {
     final w = index.words[i];
@@ -649,11 +686,13 @@ class Tracker {
   int _firstWord(_Match m) => index.wordAt(m.offset);
   int _lastWord(_Match m) => index.wordAt(m.offset + math.max(0, m.length - 1));
   double _normCost(_Match m) => m.cost / unitCost / _observed.length;
-  double _fitCost(_Match m) => math.min(m.cost, m.decodedCost ?? m.cost) / unitCost / _observed.length;
+  double _fitCost(_Match m) =>
+      math.min(m.cost, m.decodedCost ?? m.cost) / unitCost / _observed.length;
 
   int _spoken(int wi) {
     var k = wi;
-    while (k < index.words.length && index.words[k].end == index.words[k].start) {
+    while (
+        k < index.words.length && index.words[k].end == index.words[k].start) {
       k++;
     }
     return k;
@@ -670,7 +709,9 @@ class Tracker {
   int _ayahStartOf(int wi) {
     var k = wi;
     final w = index.words[wi];
-    while (k > 0 && index.words[k - 1].surah == w.surah && index.words[k - 1].ayah == w.ayah) {
+    while (k > 0 &&
+        index.words[k - 1].surah == w.surah &&
+        index.words[k - 1].ayah == w.ayah) {
       k--;
     }
     return k;
@@ -679,7 +720,9 @@ class Tracker {
   int _ayahEndOf(int wi) {
     var k = wi + 1;
     final w = index.words[wi];
-    while (k < index.words.length && index.words[k].surah == w.surah && index.words[k].ayah == w.ayah) {
+    while (k < index.words.length &&
+        index.words[k].surah == w.surah &&
+        index.words[k].ayah == w.ayah) {
       k++;
     }
     return k;
@@ -708,15 +751,18 @@ class Tracker {
       );
     }
     if (_frameMs != null && e.frameMs != _frameMs) {
-      throw EvidenceError('Frame stride changed from $_frameMs ms to ${e.frameMs} ms within a session');
+      throw EvidenceError(
+          'Frame stride changed from $_frameMs ms to ${e.frameMs} ms within a session');
     }
     for (final ph in e.phonemes) {
       if (!index.tokens.contains(ph.p)) {
-        throw EvidenceError('Phoneme "${ph.p}" is not in inventory "${index.inventoryId}"');
+        throw EvidenceError(
+            'Phoneme "${ph.p}" is not in inventory "${index.inventoryId}"');
       }
     }
     if (e.posteriors != null ? _decodedOnly : _withPosteriors) {
-      throw const EvidenceError('Every chunk in a session must carry posteriors, or none');
+      throw const EvidenceError(
+          'Every chunk in a session must carry posteriors, or none');
     }
     final p = e.posteriors;
     if (p == null) return;
@@ -756,8 +802,16 @@ class Tracker {
     for (var at = index.phonemes.indexOf(query);
         at != -1 && found.length < options.maxCandidates;
         at = index.phonemes.indexOf(query, at + 1)) {
-      final path = [for (var k = 0; k < query.length; k++) AlignmentOp.match(query[k], k, k)];
-      found.add(_Match(offset: at, length: query.length, cost: 0, per: 0, votes: 0, path: path));
+      final path = [
+        for (var k = 0; k < query.length; k++) AlignmentOp.match(query[k], k, k)
+      ];
+      found.add(_Match(
+          offset: at,
+          length: query.length,
+          cost: 0,
+          per: 0,
+          votes: 0,
+          path: path));
     }
     return found;
   }
@@ -800,7 +854,12 @@ class Tracker {
       final d = diagonals[k];
       final a = firstAtLeast(d - slack);
       final b = firstAtLeast(d + slack + 1);
-      windowed.add((k: k, lo: diagonals[a], hi: diagonals[b - 1], votes: prefix[b] - prefix[a]));
+      windowed.add((
+        k: k,
+        lo: diagonals[a],
+        hi: diagonals[b - 1],
+        votes: prefix[b] - prefix[a]
+      ));
     }
     mergeSort(windowed, compare: (x, y) {
       final c = y.votes - x.votes;
@@ -819,7 +878,8 @@ class Tracker {
     for (final bin in bins) {
       final lo = math.max(0, bin.lo - slack);
       final hi = math.min(index.phonemes.length, bin.hi + query.length + slack);
-      final a = alignSubstring(index.phonemes, lo, hi, query, _isWordStart, conf: queryConf);
+      final a = alignSubstring(index.phonemes, lo, hi, query, _isWordStart,
+          conf: queryConf);
       if (a == null || a.per > options.maxPer) continue;
       final prev = byStart[a.start];
       if (prev != null && prev.cost <= a.cost) continue;
@@ -843,33 +903,39 @@ class Tracker {
   List<_Match> _locate() {
     final plain = _fuzzyMatches(_observed, _observedConf);
     if (_basmala.isEmpty) return plain;
-    final prefix = alignSubstring(_observed, 0, _observed.length, _basmala, (o) => o == 0, strictStart: true);
-    if (prefix == null || prefix.per > _maxBasmalaPer || _observed.length - prefix.end < index.gramSize) {
+    final prefix = alignSubstring(
+        _observed, 0, _observed.length, _basmala, (o) => o == 0,
+        strictStart: true);
+    if (prefix == null ||
+        prefix.per > _maxBasmalaPer ||
+        _observed.length - prefix.end < index.gramSize) {
       return plain;
     }
     final k = prefix.end;
-    final after = _fuzzyMatches(_observed.substring(k), _observedConf.sublist(k))
-        .where((m) => m.offset != _fatihaAyah2)
-        .map((m) => _Match(
-              offset: m.offset,
-              length: m.length,
-              cost: m.cost + prefix.cost,
-              per: m.per,
-              votes: m.votes,
-              basmala: true,
-              prefixEnd: k,
-              prefixCost: prefix.cost.toDouble(),
-              path: [
-                for (final o in m.path)
-                  o.op == AlignOpKind.del
-                      ? AlignmentOp.del(o.ref, o.refAt)
-                      : o.op == AlignOpKind.match
-                          ? AlignmentOp.match(o.ref, o.refAt, o.obsAt + k)
-                          : o.op == AlignOpKind.sub
-                              ? AlignmentOp.sub(o.ref, o.obs, o.refAt, o.obsAt + k)
-                              : AlignmentOp.ins(o.obs, o.obsAt + k),
-              ],
-            ));
+    final after =
+        _fuzzyMatches(_observed.substring(k), _observedConf.sublist(k))
+            .where((m) => m.offset != _fatihaAyah2)
+            .map((m) => _Match(
+                  offset: m.offset,
+                  length: m.length,
+                  cost: m.cost + prefix.cost,
+                  per: m.per,
+                  votes: m.votes,
+                  basmala: true,
+                  prefixEnd: k,
+                  prefixCost: prefix.cost.toDouble(),
+                  path: [
+                    for (final o in m.path)
+                      o.op == AlignOpKind.del
+                          ? AlignmentOp.del(o.ref, o.refAt)
+                          : o.op == AlignOpKind.match
+                              ? AlignmentOp.match(o.ref, o.refAt, o.obsAt + k)
+                              : o.op == AlignOpKind.sub
+                                  ? AlignmentOp.sub(
+                                      o.ref, o.obs, o.refAt, o.obsAt + k)
+                                  : AlignmentOp.ins(o.obs, o.obsAt + k),
+                  ],
+                ));
     final byStart = <int, _Match>{};
     for (final m in [...plain, ...after]) {
       final cur = byStart[m.offset];
@@ -883,7 +949,8 @@ class Tracker {
     return out;
   }
 
-  List<int> _toIds(List<String> tokens) => [for (final t in collapseHeld(tokens)) _tokenIds[t]!];
+  List<int> _toIds(List<String> tokens) =>
+      [for (final t in collapseHeld(tokens)) _tokenIds[t]!];
 
   double _posteriorCost(PosteriorFrames frames, _Match m, double self) {
     final from = _observedFrames.first.start;
@@ -893,13 +960,16 @@ class Tracker {
     for (var j = 0; j < prefixEnd; j++) {
       labels.add(_observed[j]);
     }
-    var edits = (m.basmala ? m.prefixCost! : 0.0) + (_isWordStart(m.offset) ? 0.0 : midWordStart.toDouble());
-    String? opToken(AlignmentOp? o) => o == null ? null : (o.op == AlignOpKind.ins ? o.obs : o.ref);
+    var edits = (m.basmala ? m.prefixCost! : 0.0) +
+        (_isWordStart(m.offset) ? 0.0 : midWordStart.toDouble());
+    String? opToken(AlignmentOp? o) =>
+        o == null ? null : (o.op == AlignOpKind.ins ? o.obs : o.ref);
     for (var i = 0; i < m.path.length; i++) {
       final o = m.path[i];
       if (o.op == AlignOpKind.ins) {
         final nextTok = i + 1 < m.path.length ? opToken(m.path[i + 1]) : null;
-        final lengthens = isHeld(o.obs!) && ((labels.isNotEmpty && labels.last == o.obs) || nextTok == o.obs);
+        final lengthens = isHeld(o.obs!) &&
+            ((labels.isNotEmpty && labels.last == o.obs) || nextTok == o.obs);
         if (!lengthens) edits += unitCost * _observedConf[o.obsAt];
         labels.add(o.obs!);
       } else {
@@ -934,15 +1004,21 @@ class Tracker {
     final fw = _firstWord(m);
     final lw = _lastWord(m);
     final first = index.words[fw];
-    final opening = first.word == 1 && (first.ayah == 1 || (first.surah == 1 && first.ayah == 2));
+    final opening = first.word == 1 &&
+        (first.ayah == 1 || (first.surah == 1 && first.ayah == 2));
     final nextSurah = _afterBasmala != null &&
             opening &&
             first.ayah == 1 &&
             first.surah == _afterBasmala!.from.surah + 1
         ? _maxPriorBonus
         : 0.0;
-    final openingBonus = (_surahStart && opening ? _maxPriorBonus : 0.0) + nextSurah;
-    if (_fatihaNext && first.surah == 1 && first.word == 1 && first.ayah <= 2 && lw >= _fatihaRabbi) {
+    final openingBonus =
+        (_surahStart && opening ? _maxPriorBonus : 0.0) + nextSurah;
+    if (_fatihaNext &&
+        first.surah == 1 &&
+        first.word == 1 &&
+        first.ayah <= 2 &&
+        lw >= _fatihaRabbi) {
       return _fatihaBonus;
     }
     var bonus = openingBonus;
@@ -952,7 +1028,8 @@ class Tracker {
       for (final rng in pr.ranges) {
         for (var i = fw; i <= lw; i++) {
           final w = index.words[i];
-          if (_ayahCompare(w.surah, w.ayah, rng.from.surah, rng.from.ayah) >= 0 &&
+          if (_ayahCompare(w.surah, w.ayah, rng.from.surah, rng.from.ayah) >=
+                  0 &&
               _ayahCompare(w.surah, w.ayah, rng.to.surah, rng.to.ayah) <= 0) {
             inside = true;
             break;
@@ -960,7 +1037,8 @@ class Tracker {
         }
         if (inside) break;
       }
-      if (inside) bonus = math.max(bonus, _maxPriorBonus * pr.weight.clamp(0.0, 1.0));
+      if (inside)
+        bonus = math.max(bonus, _maxPriorBonus * pr.weight.clamp(0.0, 1.0));
     }
     final prior = options.prior;
     if (prior == null) return bonus;
@@ -971,7 +1049,8 @@ class Tracker {
       final d = (w.ayah - prior.ayah).abs();
       best = math.max(best, d == 0 ? 1.0 : (d == 1 ? 0.5 : 0.0));
     }
-    return math.max(bonus, best * _maxPriorBonus * prior.weight.clamp(0.0, 1.0));
+    return math.max(
+        bonus, best * _maxPriorBonus * prior.weight.clamp(0.0, 1.0));
   }
 
   Set<int> _boundaryObs() {
@@ -1018,8 +1097,11 @@ class Tracker {
         continue;
       }
       right++;
-      if (_isWordStart(m.offset + op.refAt) && boundaries.contains(op.obsAt)) rightBoundary = true;
-      if (rightBoundary && right >= index.gramSize && left + right >= options.minPhonemes) return true;
+      if (_isWordStart(m.offset + op.refAt) && boundaries.contains(op.obsAt))
+        rightBoundary = true;
+      if (rightBoundary &&
+          right >= index.gramSize &&
+          left + right >= options.minPhonemes) return true;
     }
     return false;
   }
@@ -1084,11 +1166,15 @@ class Tracker {
 
   ({String text, List<double> conf}) _onsetSpeech() {
     final cut = _leadingPhrases(_raw.substring(_onsetCut), _phraseList);
-    return (text: _raw.substring(_onsetCut + cut), conf: _rawConf.sublist(_onsetCut + cut));
+    return (
+      text: _raw.substring(_onsetCut + cut),
+      conf: _rawConf.sublist(_onsetCut + cut)
+    );
   }
 
   double _contiguousRunCost(_Match m, String speech, List<double> conf) {
-    final int refEnd = math.min<int>(index.phonemes.length, m.offset + math.max<int>(m.length, 0));
+    final int refEnd = math.min<int>(
+        index.phonemes.length, m.offset + math.max<int>(m.length, 0));
     if (refEnd <= 0 || speech.isEmpty) return double.infinity;
     var lo = _ayahOrigin(math.min<int>(m.offset, refEnd - 1));
     for (var guard = 0; refEnd - lo < speech.length && guard < 30; guard++) {
@@ -1119,30 +1205,45 @@ class Tracker {
         : 0.0;
     final located = _locate();
     final matches = frames != null
-        ? [for (final m in located) m.copyWith(cost: _posteriorCost(frames, m, self), decodedCost: m.cost)]
+        ? [
+            for (final m in located)
+              m.copyWith(
+                  cost: _posteriorCost(frames, m, self), decodedCost: m.cost)
+          ]
         : located;
     final heardBoundaries = _boundaryFrames.isNotEmpty ? _boundaryObs() : null;
     final scored = [
       for (final m in matches)
-        (m: m, score: m.cost - _priorBonus(m) + (heardBoundaries != null ? _boundaryPenalty(m, heardBoundaries) : 0.0)),
+        (
+          m: m,
+          score: m.cost -
+              _priorBonus(m) +
+              (heardBoundaries != null
+                  ? _boundaryPenalty(m, heardBoundaries)
+                  : 0.0)
+        ),
     ];
     mergeSort(scored, compare: (a, b) {
       final c = a.score.compareTo(b.score);
       return c != 0 ? c : a.m.offset - b.m.offset;
     });
 
-    final distinct = <({ _Match m, double score })>[];
+    final distinct = <({_Match m, double score})>[];
     for (final c in scored) {
       if (!distinct.any((k) => _sameLocation(k.m, c.m))) distinct.add(c);
     }
-    var fitting = distinct.where((c) => c.m.per <= options.maxPer && _fitCost(c.m) <= options.maxCost).toList();
+    var fitting = distinct
+        .where((c) =>
+            c.m.per <= options.maxPer && _fitCost(c.m) <= options.maxCost)
+        .toList();
 
     final n = _observed.length;
-    final double required = unitCost * math.max<double>(options.minSeparation, options.separationScale / n);
+    final double required = unitCost *
+        math.max<double>(options.minSeparation, options.separationScale / n);
     if (_passage != null) {
-      bool inPassage(({ _Match m, double score }) c) =>
+      bool inPassage(({_Match m, double score}) c) =>
           _lastWord(c.m) >= _passage.from && _firstWord(c.m) <= _passage.to;
-      ({ _Match m, double score })? best;
+      ({_Match m, double score})? best;
       for (final c in fitting) {
         if (inPassage(c)) {
           best = c;
@@ -1150,15 +1251,19 @@ class Tracker {
         }
       }
       if (best != null) {
-        fitting = fitting.where((c) => inPassage(c) || (c.score - best!.score).abs() >= required).toList();
+        fitting = fitting
+            .where((c) =>
+                inPassage(c) || (c.score - best!.score).abs() >= required)
+            .toList();
       }
     }
 
-    ({PositionEvent event, _Match? lock, _Match? top, TrackerState state}) decide(
-      List<({ _Match m, double score })> pool, {
+    ({PositionEvent event, _Match? lock, _Match? top, TrackerState state})
+        decide(
+      List<({_Match m, double score})> pool, {
       bool resolved = false,
     }) {
-      double leadOf(({ _Match m, double score }) c) {
+      double leadOf(({_Match m, double score}) c) {
         var minDiff = double.infinity;
         for (final o in pool) {
           if (identical(o, c)) continue;
@@ -1170,11 +1275,17 @@ class Tracker {
 
       final top = pool.isNotEmpty ? pool.first : null;
       final separated = top != null && (resolved || leadOf(top) >= required);
-      double confidence(({ _Match m, double score }) c) {
+      double confidence(({_Match m, double score}) c) {
         final perFit = math.max(0.0, 1.0 - c.m.per / options.maxPer);
-        final flankSupport = !_everLocked && heardBoundaries != null && _hasAcquisitionFlanks(c.m, heardBoundaries);
-        final fit = perFit * (flankSupport ? 1.0 : math.max(0.0, 1.0 - _fitCost(c.m) / options.maxCost));
-        final sep = math.min(1.0, math.max(0.0, 0.5 + leadOf(c) / (2.0 * required)));
+        final flankSupport = !_everLocked &&
+            heardBoundaries != null &&
+            _hasAcquisitionFlanks(c.m, heardBoundaries);
+        final fit = perFit *
+            (flankSupport
+                ? 1.0
+                : math.max(0.0, 1.0 - _fitCost(c.m) / options.maxCost));
+        final sep =
+            math.min(1.0, math.max(0.0, 0.5 + leadOf(c) / (2.0 * required)));
         return fit * sep;
       }
 
@@ -1190,11 +1301,13 @@ class Tracker {
                   ? 'acquiring'
                   : 'locked';
       final shown = top == null
-          ? const <({ _Match m, double score })>[]
+          ? const <({_Match m, double score})>[]
           : separated
               ? [top]
               : pool.where((c) => c.score - top.score < required).toList();
-      final candidates = [for (final c in shown) _toCandidate(c.m, confidence(c))];
+      final candidates = [
+        for (final c in shown) _toCandidate(c.m, confidence(c))
+      ];
       final event = PositionEvent(
         timeMs: _lastFrame * (_frameMs ?? 0),
         referenceVersion: index.version,
@@ -1205,7 +1318,9 @@ class Tracker {
       return (
         event: event,
         lock: state == 'locked' && top != null ? top.m : null,
-        top: top != null && n >= options.minPhonemes && confidence(top) > 0 ? top.m : null,
+        top: top != null && n >= options.minPhonemes && confidence(top) > 0
+            ? top.m
+            : null,
         state: state,
       );
     }
@@ -1215,7 +1330,10 @@ class Tracker {
       final res = _hyps.update(
         [
           for (final c in fitting)
-            HypothesisCandidate(firstWord: _firstWord(c.m), lastWord: _lastWord(c.m), score: c.score),
+            HypothesisCandidate(
+                firstWord: _firstWord(c.m),
+                lastWord: _lastWord(c.m),
+                score: c.score),
         ],
         required,
       );
@@ -1223,10 +1341,13 @@ class Tracker {
         decision = decide(fitting, resolved: true);
       }
       if (decision.state == 'ambiguous') {
-        final take = math.min(fitting.length, math.max(1, _hyps.retained.length));
+        final take =
+            math.min(fitting.length, math.max(1, _hyps.retained.length));
         decision = (
           event: decision.event.copyWith(
-            hypotheses: [for (var i = 0; i < take; i++) _toCandidate(fitting[i].m, 0.0)],
+            hypotheses: [
+              for (var i = 0; i < take; i++) _toCandidate(fitting[i].m, 0.0)
+            ],
           ),
           lock: decision.lock,
           top: decision.top,
@@ -1236,11 +1357,19 @@ class Tracker {
       if (decision.state == 'locked') _hyps.reset();
     }
 
-    final ayahStart = decision.state == 'locked' && fitting.isNotEmpty && index.words[_firstWord(fitting.first.m)].word == 1;
-    if (decision.state == 'locked' && !_everLocked && fitting.length > 1 && !ayahStart) {
+    final ayahStart = decision.state == 'locked' &&
+        fitting.isNotEmpty &&
+        index.words[_firstWord(fitting.first.m)].word == 1;
+    if (decision.state == 'locked' &&
+        !_everLocked &&
+        fitting.length > 1 &&
+        !ayahStart) {
       final speech = _onsetSpeech();
       if (speech.text.length >= options.minPhonemes) {
-        final costs = [for (final c in fitting) _contiguousRunCost(c.m, speech.text, speech.conf)];
+        final costs = [
+          for (final c in fitting)
+            _contiguousRunCost(c.m, speech.text, speech.conf)
+        ];
         final best = costs.reduce(math.min);
         if (costs.first - best >= required) {
           final kept = [
@@ -1254,7 +1383,8 @@ class Tracker {
     return (event: decision.event, lock: decision.lock, top: decision.top);
   }
 
-  PositionEvent _marked(PositionEvent event) => _arm ? event.copyWith(spanHold: true) : event;
+  PositionEvent _marked(PositionEvent event) =>
+      _arm ? event.copyWith(spanHold: true) : event;
 
   PositionEvent _settled(PositionEvent event) =>
       event.withdrawn == null ? event : event.copyWith(withdrawn: null);
@@ -1274,12 +1404,15 @@ class Tracker {
     return canonicalJson(m);
   }
 
-  bool _unchanged(PositionEvent event) => _last != null && _bare(_last!) == _bare(event);
+  bool _unchanged(PositionEvent event) =>
+      _last != null && _bare(_last!) == _bare(event);
 
   List<PositionEvent> _evaluate(bool isFinal) {
     if (_observed.isEmpty) return const [];
     final a = _assessOutsidePhrases();
-    if (a.lock != null && !_everLocked && longestSpanAt(_allSpans, _lastWord(a.lock!)) != null) {
+    if (a.lock != null &&
+        !_everLocked &&
+        longestSpanAt(_allSpans, _lastWord(a.lock!)) != null) {
       _arm = true;
     }
     if (_unchanged(a.event) && !isFinal) return const [];
@@ -1292,7 +1425,9 @@ class Tracker {
   }
 
   void _observe(DecodedPhoneme ph) {
-    _breath = _heardEnd >= 0 && _isPause(_heardEnd, ph.start) && ph.conf < _breathConfidence;
+    _breath = _heardEnd >= 0 &&
+        _isPause(_heardEnd, ph.start) &&
+        ph.conf < _breathConfidence;
     _heardEnd = ph.end;
     _observedFrames.add((start: ph.start, end: ph.end));
     _observed += ph.p;
@@ -1307,7 +1442,8 @@ class Tracker {
     if (_excursion != null) {
       _excursion!.phones += ph.p;
       if (_excursion!.phones.length > 480) {
-        _excursion!.phones = _excursion!.phones.substring(_excursion!.phones.length - 480);
+        _excursion!.phones =
+            _excursion!.phones.substring(_excursion!.phones.length - 480);
         _excursion!.trimmed = true;
       }
     }
@@ -1321,7 +1457,8 @@ class Tracker {
     _observedFrames.removeRange(0, drop);
   }
 
-  ({String name, int length})? _hear(String p, LocalSearchSnapshot? state, double cost) {
+  ({String name, int length})? _hear(
+      String p, LocalSearchSnapshot? state, double cost) {
     if (_phraseList.isEmpty) return null;
     _heard += p;
     _heardCost.add(cost);
@@ -1334,8 +1471,11 @@ class Tracker {
     for (final phrase in _phraseList) {
       final n = phrase.p.length;
       final lo = math.max(0, _heard.length - (n * 1.6).ceil() - 4);
-      final a = alignSubstring(_heard, lo, _heard.length, phrase.p, (_) => true);
-      if (a == null || a.end < _heard.length - 1 || a.cost / unitCost / n > _phraseMaxCost) continue;
+      final a =
+          alignSubstring(_heard, lo, _heard.length, phrase.p, (_) => true);
+      if (a == null ||
+          a.end < _heard.length - 1 ||
+          a.cost / unitCost / n > _phraseMaxCost) continue;
       var heardTail = 0;
       for (final o in a.path) {
         if (o.op == AlignOpKind.match && o.obsAt >= n - 2) heardTail++;
@@ -1358,14 +1498,17 @@ class Tracker {
           (o) => o == 0,
           strictStart: true,
         );
-        if (a != null && a.cost / unitCost / k <= _phraseMaxCost / 2.0) return true;
+        if (a != null && a.cost / unitCost / k <= _phraseMaxCost / 2.0)
+          return true;
       }
     }
     return false;
   }
 
   bool _repeatInProgress() {
-    for (var k = math.min(_maxRepeat, _observed.length >> 1); k >= _restartPrefix; k--) {
+    for (var k = math.min(_maxRepeat, _observed.length >> 1);
+        k >= _restartPrefix;
+        k--) {
       final a = alignSubstring(
         _observed,
         0,
@@ -1381,7 +1524,8 @@ class Tracker {
 
   ({PositionEvent event, _Match? lock, _Match? top}) _assessOutsidePhrases() {
     final a = _assess();
-    final phraseJustEnded = _phraseCut > 0 && _observed.length - _phraseCut < options.minPhonemes;
+    final phraseJustEnded =
+        _phraseCut > 0 && _observed.length - _phraseCut < options.minPhonemes;
     if (a.lock == null ||
         _phraseList.isEmpty ||
         (!phraseJustEnded && !_phraseInProgress() && !_repeatInProgress())) {
@@ -1395,21 +1539,31 @@ class Tracker {
   }
 
   void _collapseRepeat() {
-    for (var n = math.min(_maxRepeat, _observed.length >> 1); n >= _minRepeat; n--) {
+    for (var n = math.min(_maxRepeat, _observed.length >> 1);
+        n >= _minRepeat;
+        n--) {
       final tail = _observed.substring(_observed.length - n);
-      final before = _observed.substring(_observed.length - 2 * n, _observed.length - n);
-      final a = alignSubstring(before, 0, n, tail, (o) => o == 0, strictStart: true);
-      if (a != null && a.end >= n - 1 && a.cost / unitCost / n <= _repeatMaxCost) {
+      final before =
+          _observed.substring(_observed.length - 2 * n, _observed.length - n);
+      final a =
+          alignSubstring(before, 0, n, tail, (o) => o == 0, strictStart: true);
+      if (a != null &&
+          a.end >= n - 1 &&
+          a.cost / unitCost / n <= _repeatMaxCost) {
         final at = _observed.length - 2 * n;
         final collapsed = _observed.substring(0, at) + tail;
-        final conf = [..._observedConf.sublist(0, at), ..._observedConf.sublist(_observedConf.length - n)];
+        final conf = [
+          ..._observedConf.sublist(0, at),
+          ..._observedConf.sublist(_observedConf.length - n)
+        ];
         double bestCost(String text, List<double> c) {
           final ms = _fuzzyMatches(text, c);
           if (ms.isEmpty) return double.infinity;
           return ms.map((m) => m.cost).reduce(math.min);
         }
 
-        if (bestCost(_observed, _observedConf) <= bestCost(collapsed, conf)) continue;
+        if (bestCost(_observed, _observedConf) <= bestCost(collapsed, conf))
+          continue;
         _observed = collapsed;
         _observedConf = conf;
         _observedFrames.removeRange(at, at + n);
@@ -1431,11 +1585,14 @@ class Tracker {
     _observedFrames.length = keep;
   }
 
-  ({int matches, int consonants, bool weak}) _lockEntry(_Match m, _HeardAt heardAt) {
+  ({int matches, int consonants, bool weak}) _lockEntry(
+      _Match m, _HeardAt heardAt) {
     final w = index.words[_lastWord(m)];
     final inWord = <AlignmentOp>[];
     for (final o in m.path) {
-      if (o.op != AlignOpKind.ins && m.offset + o.refAt >= w.start && m.offset + o.refAt < w.end) {
+      if (o.op != AlignOpKind.ins &&
+          m.offset + o.refAt >= w.start &&
+          m.offset + o.refAt < w.end) {
         inWord.add(o);
       }
     }
@@ -1444,9 +1601,14 @@ class Tracker {
     if (first != null && first.op == AlignOpKind.match) {
       final at = heardAt(first.obsAt);
       final before = heardAt(first.obsAt - 1);
-      risky = at != null && before != null && _isPause(before.end, at.start) && at.conf < _breathConfidence;
+      risky = at != null &&
+          before != null &&
+          _isPause(before.end, at.start) &&
+          at.conf < _breathConfidence;
     }
-    bool once(int refAt, String r) => m.offset + refAt == w.start || index.phonemes[m.offset + refAt - 1] != r;
+    bool once(int refAt, String r) =>
+        m.offset + refAt == w.start ||
+        index.phonemes[m.offset + refAt - 1] != r;
     var cons = 0;
     var matches = 0;
     for (final o in inWord) {
@@ -1470,7 +1632,8 @@ class Tracker {
   bool _fitsElsewhere(int wi, String heard, bool misheard) {
     if (heard.isEmpty) return false;
     int? fit(int start) {
-      final f = GrowingFit(index.phonemes, start, math.min(index.phonemes.length, start + 2 * heard.length + 2));
+      final f = GrowingFit(index.phonemes, start,
+          math.min(index.phonemes.length, start + 2 * heard.length + 2));
       for (var i = 0; i < heard.length; i++) {
         f.push(heard[i]);
       }
@@ -1480,7 +1643,10 @@ class Tracker {
     final own = fit(index.words[wi].start);
     if (own == null || (misheard && own == 0)) return false;
     final end = _ayahEndOf(wi);
-    var last = end < index.words.length && index.words[end].surah == index.words[wi].surah ? _spoken(end) : -1;
+    var last = end < index.words.length &&
+            index.words[end].surah == index.words[wi].surah
+        ? _spoken(end)
+        : -1;
     if (last < 0 || last >= index.words.length) last = end - 1;
     if (_boundedAt(index.words[wi].start)) last = math.min(last, _bounds!.to);
     for (var k = wi + 1; k <= last; k++) {
@@ -1511,7 +1677,8 @@ class Tracker {
     final w = index.words[wi];
     var n = 0;
     for (var k = w.start; k < w.end; k++) {
-      if (consonants.contains(index.phonemes[k]) && (k == w.start || index.phonemes[k - 1] != index.phonemes[k])) {
+      if (consonants.contains(index.phonemes[k]) &&
+          (k == w.start || index.phonemes[k - 1] != index.phonemes[k])) {
         n++;
       }
     }
@@ -1530,11 +1697,14 @@ class Tracker {
       final h = _heardIn(m, last);
       if (_consonantConfirm &&
           entry.weak &&
-          entry.consonants < math.min(_confirmConsonants, _consonantsOf(last)) &&
+          entry.consonants <
+              math.min(_confirmConsonants, _consonantsOf(last)) &&
           _fitsElsewhere(last, h, false)) {
         return before;
       }
-      if (_rivalHold && entry.matches < math.min(_rivalMatches, length) && _fitsElsewhere(last, h, true)) {
+      if (_rivalHold &&
+          entry.matches < math.min(_rivalMatches, length) &&
+          _fitsElsewhere(last, h, true)) {
         return before;
       }
     }
@@ -1548,11 +1718,14 @@ class Tracker {
     final entry = (_consonantConfirm || _rivalHold) && m.length > 0
         ? _lockEntry(m, ha)
         : (matches: 0, consonants: 0, weak: false);
-    _runWord = m.length > 0 ? _lastWord(m) : index.wordAt(math.max(0, m.offset - 1));
+    _runWord =
+        m.length > 0 ? _lastWord(m) : index.wordAt(math.max(0, m.offset - 1));
     _weakEntry = _consonantConfirm && entry.weak;
     _wordHeard = (
       word: _runWord,
-      heard: (_consonantConfirm || _rivalHold) && m.length > 0 ? _heardIn(m, _runWord) : '',
+      heard: (_consonantConfirm || _rivalHold) && m.length > 0
+          ? _heardIn(m, _runWord)
+          : '',
     );
     _local = LocalSearch(
       index,
@@ -1598,7 +1771,8 @@ class Tracker {
     return a.surah == b.surah && (a.ayah - b.ayah).abs() <= _nearAyahs;
   }
 
-  bool _nearWord(WordRef a, WordRef b) => a.surah == b.surah && (a.ayah - b.ayah).abs() <= _nearAyahs;
+  bool _nearWord(WordRef a, WordRef b) =>
+      a.surah == b.surah && (a.ayah - b.ayah).abs() <= _nearAyahs;
 
   List<DestinationWord> _destinationWords(_Match m) {
     final groups = <({int wi, StringBuffer heard})>[];
@@ -1613,7 +1787,8 @@ class Tracker {
         }
         continue;
       }
-      final wi = index.wordAt((m.offset + op.refAt).clamp(0, index.phonemes.length - 1));
+      final wi = index
+          .wordAt((m.offset + op.refAt).clamp(0, index.phonemes.length - 1));
       if (cur == null || cur.wi != wi) {
         cur = (wi: wi, heard: StringBuffer(lead.toString()));
         lead.clear();
@@ -1638,7 +1813,8 @@ class Tracker {
       for (final g in groups)
         if (g.wi >= 0 && g.heard.isNotEmpty)
           DestinationWord(
-            index.phonemes.substring(index.words[g.wi].start, index.words[g.wi].end),
+            index.phonemes
+                .substring(index.words[g.wi].start, index.words[g.wi].end),
             g.heard.toString(),
           ),
     ];
@@ -1687,7 +1863,8 @@ class Tracker {
     _weak = false;
     _pending = null;
     _reacquiring = true;
-    return anchor.copyWith(timeMs: _lastFrame * (_frameMs ?? 0), holdStart: true);
+    return anchor.copyWith(
+        timeMs: _lastFrame * (_frameMs ?? 0), holdStart: true);
   }
 
   PositionEvent _lostEvent(int timeMs) => _emit(PositionEvent(
@@ -1700,7 +1877,8 @@ class Tracker {
 
   String _phonesBetween(int from, int to) {
     if (from < 0 || to <= from || to > index.words.length) return '';
-    return index.phonemes.substring(index.words[from].start, index.words[to - 1].end);
+    return index.phonemes
+        .substring(index.words[from].start, index.words[to - 1].end);
   }
 
   String _skeleton(int from, int to) {
@@ -1715,7 +1893,9 @@ class Tracker {
   void _beginExcursion(int fromWi, _Match m) {
     final destWi = _firstWord(m);
     if (fromWi < 0 || destWi < 0) return;
-    if (_excursion != null && destWi >= _excursion!.dest && destWi < _excursion!.dest + _excursion!.length) {
+    if (_excursion != null &&
+        destWi >= _excursion!.dest &&
+        destWi < _excursion!.dest + _excursion!.length) {
       return;
     }
     final at = _lastWord(m);
@@ -1728,18 +1908,25 @@ class Tracker {
         if (fromWi >= st && fromWi < st + span.length) home = st;
       }
       if (dest != null && home != null && dest != home) {
-        _excursion = _Excursion(home, dest, span.length, (at - dest).clamp(0, span.length - 1));
+        _excursion = _Excursion(
+            home, dest, span.length, (at - dest).clamp(0, span.length - 1));
         return;
       }
     }
     final homeLo = fromWi < index.words.length ? _ayahEndOf(fromWi) : -1;
     final destLo = destWi < index.words.length ? _ayahStartOf(destWi) : -1;
-    if (homeLo >= 0 && homeLo < index.words.length && destLo >= 0 && destLo != homeLo) {
+    if (homeLo >= 0 &&
+        homeLo < index.words.length &&
+        destLo >= 0 &&
+        destLo != homeLo) {
       final homeHi = _ayahEndOf(homeLo);
       final destHi = _ayahEndOf(destLo);
       final length = homeHi - homeLo;
-      if (length > 0 && destHi - destLo == length && _skeleton(homeLo, homeHi) == _skeleton(destLo, destHi)) {
-        _excursion = _Excursion(homeLo, destLo, length, (at - destLo).clamp(0, length - 1));
+      if (length > 0 &&
+          destHi - destLo == length &&
+          _skeleton(homeLo, homeHi) == _skeleton(destLo, destHi)) {
+        _excursion = _Excursion(
+            homeLo, destLo, length, (at - destLo).clamp(0, length - 1));
         return;
       }
     }
@@ -1757,13 +1944,16 @@ class Tracker {
     final destText = _phonesBetween(ex.dest + from, ex.dest + ex.length);
     final homeCost = anchorFitCost(homeText, ex.phones);
     final destCost = anchorFitCost(destText, ex.phones);
-    if (homeCost == null || destCost == null || homeCost > destCost) return null;
+    if (homeCost == null || destCost == null || homeCost > destCost)
+      return null;
     final end = ex.home + ex.length - 1;
     return _emit(PositionEvent(
       timeMs: _lastFrame * (_frameMs ?? 0),
       referenceVersion: index.version,
       expected: _expectedFor(_ref(ex.home)),
-      observed: [PositionCandidate(_ref(end), _ref(ex.home), _ref(end), 1.0, 0.0, 0.0)],
+      observed: [
+        PositionCandidate(_ref(end), _ref(ex.home), _ref(end), 1.0, 0.0, 0.0)
+      ],
       state: 'locked',
       relocated: Relocation(_ref(ex.dest), _ref(ex.home)),
     ));
@@ -1807,7 +1997,8 @@ class Tracker {
       _twin!.buf = '';
     } else {
       _twin!.buf += p;
-      if (_twin!.buf.length > 96) _twin!.buf = _twin!.buf.substring(_twin!.buf.length - 96);
+      if (_twin!.buf.length > 96)
+        _twin!.buf = _twin!.buf.substring(_twin!.buf.length - 96);
     }
 
     final span = _twin!.span;
@@ -1816,7 +2007,12 @@ class Tracker {
         () {
           final w = _spoken(st + span.length);
           final word = w < index.words.length ? index.words[w] : null;
-          return (id: st, phonemes: word != null ? index.phonemes.substring(word.start, word.end) : '');
+          return (
+            id: st,
+            phonemes: word != null
+                ? index.phonemes.substring(word.start, word.end)
+                : ''
+          );
         }(),
     ];
     final pick = continuationDecision(
@@ -1840,7 +2036,10 @@ class Tracker {
         timeMs: _lastFrame * (_frameMs ?? 0),
         referenceVersion: index.version,
         expected: _expectedFor(word),
-        observed: [PositionCandidate(word, _ref(index.wordAt(pos.origin)), word, 1.0, pos.recentCost, 0.0)],
+        observed: [
+          PositionCandidate(word, _ref(index.wordAt(pos.origin)), word, 1.0,
+              pos.recentCost, 0.0)
+        ],
         state: 'locked',
         relocated: Relocation(_ref(fromWi), _ref(fromWi)),
       ));
@@ -1858,7 +2057,9 @@ class Tracker {
       timeMs: _lastFrame * (_frameMs ?? 0),
       referenceVersion: index.version,
       expected: _expectedFor(word),
-      observed: [PositionCandidate(word, _ref(origin), word, 1.0, pos.recentCost, 0.0)],
+      observed: [
+        PositionCandidate(word, _ref(origin), word, 1.0, pos.recentCost, 0.0)
+      ],
       state: 'locked',
       relocated: Relocation(_ref(fromWi), _ref(toWi)),
     );
@@ -1867,7 +2068,13 @@ class Tracker {
       if (at >= index.words.length) return null;
       final dest = index.words[at];
       _stepCosts.clear();
-      _startLocal(_Match(offset: dest.end, length: 0, cost: 0, per: 0, votes: 0, path: const []));
+      _startLocal(_Match(
+          offset: dest.end,
+          length: 0,
+          cost: 0,
+          per: 0,
+          votes: 0,
+          path: const []));
     }
     return _emit(event);
   }
@@ -1881,36 +2088,49 @@ class Tracker {
 
   bool _contested(int wi, LocalPosition pos) =>
       _rivalHold &&
-      pos.wordMatches < math.min(_rivalMatches, index.words[wi].end - index.words[wi].start) &&
+      pos.wordMatches <
+          math.min(
+              _rivalMatches, index.words[wi].end - index.words[wi].start) &&
       _wordHeard.word == wi &&
       _fitsElsewhere(wi, _wordHeard.heard, true);
 
   PositionEvent? _localEvent() {
     final pos = _local!.position();
     final at = index.wordAt(pos.offset - 1);
-    final shown = _openingContest != null ? math.min(at, _openingContest!.shows) : at;
+    final shown =
+        _openingContest != null ? math.min(at, _openingContest!.shows) : at;
     final word = _ref(shown);
     final length = pos.offset - pos.origin;
     final per = length > 0 ? pos.edits / length : 0.0;
-    final confidence =
-        math.max(0.0, 1.0 - per / options.maxPer) * math.max(0.0, 1.0 - pos.recentCost / options.maxCost);
+    final confidence = math.max(0.0, 1.0 - per / options.maxPer) *
+        math.max(0.0, 1.0 - pos.recentCost / options.maxCost);
     final spanStart = _ref(index.wordAt(pos.origin));
-    final candidate = PositionCandidate(word, spanStart, word, confidence, pos.recentCost, per);
+    final candidate = PositionCandidate(
+        word, spanStart, word, confidence, pos.recentCost, per);
     final prev = _last!.observed.first;
-    if (_last!.state == 'locked' && prev.word == word && prev.spanStart == spanStart) return null;
+    if (_last!.state == 'locked' &&
+        prev.word == word &&
+        prev.spanStart == spanStart) return null;
     final newRun = prev.spanStart != spanStart;
     if ((_weak || (_openingContest?.held ?? false)) && newRun) return null;
     if (newRun &&
         _stepCosts.length >= _confirm &&
-        _stepCosts.sublist(_stepCosts.length - _confirm).fold<double>(0.0, (a, b) => a + b) / _confirm >
+        _stepCosts
+                    .sublist(_stepCosts.length - _confirm)
+                    .fold<double>(0.0, (a, b) => a + b) /
+                _confirm >
             _confirmCost) {
       return null;
     }
     if (at != _runWord) {
       _runWord = at;
-      _weakEntry = _consonantConfirm && (_breath || pos.stepCost > 0 || _stepCosts.any((c) => c > 0));
+      _weakEntry = _consonantConfirm &&
+          (_breath || pos.stepCost > 0 || _stepCosts.any((c) => c > 0));
     }
-    final later = !newRun && _last!.state == 'locked' && shown == at && _refOrder(word, prev.word) > 0;
+    final later = !newRun &&
+        _last!.state == 'locked' &&
+        shown == at &&
+        _refOrder(word, prev.word) > 0;
     var obs = candidate;
     if (later &&
         !_opensAyah(at) &&
@@ -1918,11 +2138,14 @@ class Tracker {
         (_unconfirmed(at, pos) || _contested(at, pos))) {
       final before = _spokenStep(at, -1);
       if (before < 0 || _refOrder(_ref(before), prev.word) <= 0) return null;
-      if (pos.previousMatches < math.min(_advanceMatches, index.words[before].end - index.words[before].start)) {
+      if (pos.previousMatches <
+          math.min(_advanceMatches,
+              index.words[before].end - index.words[before].start)) {
         return null;
       }
       final bw = _ref(before);
-      obs = PositionCandidate(bw, spanStart, bw, confidence, pos.recentCost, per);
+      obs =
+          PositionCandidate(bw, spanStart, bw, confidence, pos.recentCost, per);
     }
     final event = PositionEvent(
       timeMs: _lastFrame * (_frameMs ?? 0),
@@ -1939,43 +2162,65 @@ class Tracker {
     _keepLast(_window);
     if (_phraseList.isNotEmpty) _collapseRepeat();
     var a = _assessOutsidePhrases();
-    if (a.lock == null && _afterBasmala != null && _afterBasmala!.from.surah != 1 && a.top != null) {
+    if (a.lock == null &&
+        _afterBasmala != null &&
+        _afterBasmala!.from.surah != 1 &&
+        a.top != null) {
       final first = index.words[_firstWord(a.top!)];
       if (first.surah == _afterBasmala!.from.surah + 1 && first.ayah == 1) {
-        final c = _toCandidate(a.top!, a.event.observed.isNotEmpty ? a.event.observed.first.confidence : 0.0);
+        final c = _toCandidate(
+            a.top!,
+            a.event.observed.isNotEmpty
+                ? a.event.observed.first.confidence
+                : 0.0);
         a = (
-          event: a.event.copyWith(state: 'locked', observed: [c], expected: c.word),
+          event: a.event
+              .copyWith(state: 'locked', observed: [c], expected: c.word),
           lock: a.top,
           top: a.top,
         );
       }
     }
     if (a.lock != null) {
-      final anchorWord = _holding != null && _holding!.observed.isNotEmpty ? _holding!.observed.first.word : null;
-      final dest = a.event.observed.isNotEmpty ? a.event.observed.first.word : null;
-      final release = _holding != null && anchorWord != null && dest != null && !_nearWord(anchorWord, dest);
+      final anchorWord = _holding != null && _holding!.observed.isNotEmpty
+          ? _holding!.observed.first.word
+          : null;
+      final dest =
+          a.event.observed.isNotEmpty ? a.event.observed.first.word : null;
+      final release = _holding != null &&
+          anchorWord != null &&
+          dest != null &&
+          !_nearWord(anchorWord, dest);
       final anchorWi = anchorWord != null
-          ? index.words.indexWhere(
-              (w) => w.surah == anchorWord.surah && w.ayah == anchorWord.ayah && w.word == anchorWord.word)
+          ? index.words.indexWhere((w) =>
+              w.surah == anchorWord.surah &&
+              w.ayah == anchorWord.ayah &&
+              w.word == anchorWord.word)
           : -1;
-      if (!(release && anchorWi >= 0 && !_relocationCommits(a.lock!, anchorWi))) {
+      if (!(release &&
+          anchorWi >= 0 &&
+          !_relocationCommits(a.lock!, anchorWi))) {
         if (_memorization && _afterBasmala != null) {
           final first = index.words[_firstWord(a.lock!)];
-          if (!(first.surah == _afterBasmala!.from.surah + 1 && first.ayah == 1)) _frozen ??= _steady;
+          if (!(first.surah == _afterBasmala!.from.surah + 1 &&
+              first.ayah == 1)) _frozen ??= _steady;
         }
         _afterBasmala = null;
-        final released = release ? [_lostEvent(a.event.timeMs)] : const <PositionEvent>[];
+        final released =
+            release ? [_lostEvent(a.event.timeMs)] : const <PositionEvent>[];
         final rebind = anchorWi >= 0 ? _takeJump(anchorWi, a.lock!) : null;
         _startLocal(a.lock!);
         return [
           ...released,
           if (rebind != null) rebind,
-          _emit(a.event.copyWith(expected: _expectedFor(a.event.observed.first.word))),
+          _emit(a.event
+              .copyWith(expected: _expectedFor(a.event.observed.first.word))),
         ];
       }
     }
     if (_afterBasmala != null) {
-      _afterBasmala = (from: _afterBasmala!.from, held: _afterBasmala!.held + 1);
+      _afterBasmala =
+          (from: _afterBasmala!.from, held: _afterBasmala!.held + 1);
       if (_afterBasmala!.held < _window) return const [];
     }
     if (a.event.state == 'lost') _keepLast(_lookback);
@@ -1992,7 +2237,9 @@ class Tracker {
     for (final ph in evidence.phonemes) {
       final onset = _heardEnd >= 0 && _isPause(_heardEnd, ph.start);
       _observe(ph);
-      if (onset && (_rejudge == 'after' || ((_openingContest?.held ?? false) && _declaredMove))) {
+      if (onset &&
+          (_rejudge == 'after' ||
+              ((_openingContest?.held ?? false) && _declaredMove))) {
         if (_openingContest?.held ?? false) _openingContest = null;
         _rejudge = 'on';
         _opening = '';
@@ -2040,7 +2287,9 @@ class Tracker {
       _local!.step(ph.p);
       if (_consonantConfirm || _rivalHold) {
         final w = index.wordAt(math.max(0, _local!.position().offset - 1));
-        _wordHeard = w == _wordHeard.word ? (word: w, heard: _wordHeard.heard + ph.p) : (word: w, heard: ph.p);
+        _wordHeard = w == _wordHeard.word
+            ? (word: w, heard: _wordHeard.heard + ph.p)
+            : (word: w, heard: ph.p);
       }
       _stepCosts.add(_local!.position().stepCost);
       if (_stepCosts.length > _confirm) _stepCosts.removeAt(0);
@@ -2048,7 +2297,8 @@ class Tracker {
       if (heardPhrase != null) {
         final from = _heardCost.length - heardPhrase.length;
         final cost =
-            _heardCost.sublist(from).fold<double>(0.0, (a, b) => a + b) / heardPhrase.length;
+            _heardCost.sublist(from).fold<double>(0.0, (a, b) => a + b) /
+                heardPhrase.length;
         if (cost >= _phraseLocalCost) {
           if (heardPhrase.name == 'basmala') {
             _afterBasmala = (from: _last!.observed.first.word, held: 0);
@@ -2080,7 +2330,9 @@ class Tracker {
       }
       if (!_weak && pos.recentCost > _weakCost) {
         _weak = true;
-        _steady = _expectedHistory.isNotEmpty ? _expectedHistory.first : _last!.expected;
+        _steady = _expectedHistory.isNotEmpty
+            ? _expectedHistory.first
+            : _last!.expected;
       } else if (_weak && pos.recentCost <= _weakCost) {
         _weak = false;
         _pending = null;
@@ -2094,14 +2346,17 @@ class Tracker {
         if (a.lock != null && !_near(a.lock!, pos.offset)) {
           _pending = (
             m: a.lock!,
-            held: _pending != null && _sameLocation(_pending!.m, a.lock!) ? _pending!.held + 1 : 1,
+            held: _pending != null && _sameLocation(_pending!.m, a.lock!)
+                ? _pending!.held + 1
+                : 1,
           );
         } else {
           _pending = null;
         }
         if (_pending != null &&
             _pending!.held >= (_afterPhrase ? 1 : options.jumpPhonemes) &&
-            _relocationCommits(_pending!.m, index.wordAt(math.max(0, pos.offset - 1)))) {
+            _relocationCommits(
+                _pending!.m, index.wordAt(math.max(0, pos.offset - 1)))) {
           if (_memorization) _frozen ??= _steady;
           final fromWi = index.wordAt(math.max(0, pos.offset - 1));
           final rebind = _takeJump(fromWi, _pending!.m);
@@ -2131,10 +2386,14 @@ class Tracker {
     }
     if (_basmalaHeard) _surahStart = true;
     if (_takbirHeard) _fatihaNext = true;
-    final keep = _last?.state == 'lost' && (_boundaryToken == null || _everLocked) ? _lookback : _maxHistory;
+    final keep =
+        _last?.state == 'lost' && (_boundaryToken == null || _everLocked)
+            ? _lookback
+            : _maxHistory;
     if (_observed.length <= keep) return;
     _keepLast(keep);
-    if (_observedFrames.isNotEmpty) _posteriors?.dropBefore(_observedFrames.first.start);
+    if (_observedFrames.isNotEmpty)
+      _posteriors?.dropBefore(_observedFrames.first.start);
   }
 
   List<PositionEvent> _evaluateSuffix(int fresh) {
@@ -2147,7 +2406,8 @@ class Tracker {
     final a = _assessOutsidePhrases();
     if (a.lock != null) {
       _lockedOn = a.lock;
-      if (!_everLocked && longestSpanAt(_allSpans, _lastWord(a.lock!)) != null) _arm = true;
+      if (!_everLocked && longestSpanAt(_allSpans, _lastWord(a.lock!)) != null)
+        _arm = true;
       return [_emit(a.event)];
     }
     _observed = savedObs;
@@ -2193,12 +2453,15 @@ class Tracker {
     return [_settled(_last!).copyWith(timeMs: timeMs)];
   }
 
-  int _reachEnd(int offset) => math.min(index.phonemes.length, offset + _fitReach);
+  int _reachEnd(int offset) =>
+      math.min(index.phonemes.length, offset + _fitReach);
 
-  String? _writtenAs(int wi) =>
-      index.wordText?[wi].replaceAll(_writtenMarksRe, '').replaceAll('\u0670', '\u0627');
+  String? _writtenAs(int wi) => index.wordText?[wi]
+      .replaceAll(_writtenMarksRe, '')
+      .replaceAll('\u0670', '\u0627');
 
-  String _soundsOf(int wi) => index.phonemes.substring(index.words[wi].start, index.words[wi].end);
+  String _soundsOf(int wi) =>
+      index.phonemes.substring(index.words[wi].start, index.words[wi].end);
 
   int _sharedWith(int offset) {
     final cached = _sharedWords[offset];
@@ -2209,7 +2472,8 @@ class Tracker {
         a >= 0 && b >= 0 && index.words[a].start < reach;
         a = _spokenStep(a, 1), b = _spokenStep(b, 1)) {
       final text = _writtenAs(a);
-      if ((text == null || text != _writtenAs(b)) && _soundsOf(a) != _soundsOf(b)) break;
+      if ((text == null || text != _writtenAs(b)) &&
+          _soundsOf(a) != _soundsOf(b)) break;
       n++;
     }
     var ours = '';
@@ -2242,8 +2506,8 @@ class Tracker {
     return wi;
   }
 
-  GrowingFit _rivalFit(_OnsetFits fits, int start) =>
-      fits.rivals.putIfAbsent(start, () => GrowingFit(index.phonemes, start, _reachEnd(start)));
+  GrowingFit _rivalFit(_OnsetFits fits, int start) => fits.rivals.putIfAbsent(
+      start, () => GrowingFit(index.phonemes, start, _reachEnd(start)));
 
   int? _grow(GrowingFit fit, String text, [double bar = double.infinity]) {
     final n = text.length;
@@ -2265,7 +2529,8 @@ class Tracker {
       return fewest <= floor;
     }
 
-    for (final entry in fitBounds(index.phonemes, _ayahOpenings(index), _reachEnd, text, bar)) {
+    for (final entry in fitBounds(
+        index.phonemes, _ayahOpenings(index), _reachEnd, text, bar)) {
       if (inPlay(entry.start, _sharedWith(entry.start))) return fewest;
     }
     for (final start in _leadStarts) {
@@ -2294,7 +2559,8 @@ class Tracker {
       return false;
     }
 
-    for (final entry in fitBounds(index.phonemes, _ayahOpenings(index), _reachEnd, text, bar)) {
+    for (final entry in fitBounds(
+        index.phonemes, _ayahOpenings(index), _reachEnd, text, bar)) {
       if (ahead(entry.start)) return entry.start;
     }
     for (final start in _leadStarts) {
@@ -2326,8 +2592,10 @@ class Tracker {
         : _declaredMove
             ? _rivalAhead(
                 c.fits,
-                math.min(cost?.toDouble() ?? double.infinity,
-                    _confirmCost * unitCost * n + options.minSeparation * unitCost),
+                math.min(
+                    cost?.toDouble() ?? double.infinity,
+                    _confirmCost * unitCost * n +
+                        options.minSeparation * unitCost),
                 c.text,
               )
             : -1;
@@ -2337,7 +2605,9 @@ class Tracker {
       _openingContest = null;
       return _declaredMove && rival >= 0 && _nearDeclared(rival) ? rival : -1;
     }
-    final shared = n >= _fitReach ? double.infinity : _contestLimit(c.fits, cost.toDouble(), c.text, -1);
+    final shared = n >= _fitReach
+        ? double.infinity
+        : _contestLimit(c.fits, cost.toDouble(), c.text, -1);
     if (shared.isInfinite) {
       _openingContest = null;
     } else {
@@ -2346,8 +2616,9 @@ class Tracker {
     return null;
   }
 
-  SpanAlignment? _fitAt(int offset, String text) =>
-      alignSubstring(index.phonemes, offset, _reachEnd(offset), text, (o) => o == offset, strictStart: true);
+  SpanAlignment? _fitAt(int offset, String text) => alignSubstring(
+      index.phonemes, offset, _reachEnd(offset), text, (o) => o == offset,
+      strictStart: true);
 
   ({_Match m, int n, int base, _OpeningContest? contest})? _declaredLock() {
     for (var k = 0; k < _onsets.length; k++) {
@@ -2360,19 +2631,24 @@ class Tracker {
       if (fits == null || fits.cut != cut) {
         fits = _onsetFits[k] = _OnsetFits(
           cut: cut,
-          declared: GrowingFit(index.phonemes, _declaredOffset, _reachEnd(_declaredOffset)),
-          phrases: [for (final ph in _openingPhrases) GrowingFit(ph.p, 0, ph.p.length)],
+          declared: GrowingFit(
+              index.phonemes, _declaredOffset, _reachEnd(_declaredOffset)),
+          phrases: [
+            for (final ph in _openingPhrases) GrowingFit(ph.p, 0, ph.p.length)
+          ],
         );
       }
       if (k + 1 < _onsets.length && fits.other == null) {
         final beforeLen = math.max(0, _onsets[k + 1] - _onsets[k] - cut);
         final before = text.substring(0, math.min(beforeLen, text.length));
-        final lead = GrowingFit(index.phonemes, _declaredOffset, _reachEnd(_declaredOffset));
+        final lead = GrowingFit(
+            index.phonemes, _declaredOffset, _reachEnd(_declaredOffset));
         for (var i = 0; i < before.length; i++) {
           lead.push(before[i]);
         }
         final c = lead.cost();
-        fits.other = before.length >= _declaredMin && (c == null || c / unitCost / before.length > _confirmCost);
+        fits.other = before.length >= _declaredMin &&
+            (c == null || c / unitCost / before.length > _confirmCost);
       }
       if (fits.other == true) continue;
       final cost = _grow(fits.declared, text);
@@ -2387,7 +2663,8 @@ class Tracker {
       }
       if (phraseFits) continue;
       final a = _fitAt(_declaredOffset, text);
-      if (a == null || a.start != _declaredOffset || a.per > options.maxPer) continue;
+      if (a == null || a.start != _declaredOffset || a.per > options.maxPer)
+        continue;
       final shared = _contestLimit(fits, cost.toDouble(), text, 0);
       if (shared == 0) continue;
       final contest = shared.isInfinite
@@ -2426,7 +2703,8 @@ class Tracker {
     for (var i = 0; i < ph.p.length; i++) {
       _openingFrames.add((start: ph.start, end: ph.end, conf: ph.conf));
     }
-    while (_onsets.isNotEmpty && _opening.length - _onsets.first > _window + _longestPhrase) {
+    while (_onsets.isNotEmpty &&
+        _opening.length - _onsets.first > _window + _longestPhrase) {
       _onsets.removeAt(0);
       _onsetFits.removeAt(0);
     }
@@ -2438,12 +2716,15 @@ class Tracker {
     }
   }
 
-  PositionEvent _openingLock(({_Match m, int n, int base, _OpeningContest? contest}) lock, {bool midTake = false}) {
+  PositionEvent _openingLock(
+      ({_Match m, int n, int base, _OpeningContest? contest}) lock,
+      {bool midTake = false}) {
     final m = lock.m;
     final n = lock.n;
     final base = lock.base;
     final contest = lock.contest;
-    final framesSnap = List<({int start, int end, double conf})>.of(_openingFrames);
+    final framesSnap =
+        List<({int start, int end, double conf})>.of(_openingFrames);
     ({int start, int end, double conf})? heardAt(int j) {
       final idx = base + j;
       return idx >= 0 && idx < framesSnap.length ? framesSnap[idx] : null;
@@ -2459,13 +2740,16 @@ class Tracker {
     final shown = contest != null ? math.min(word, contest.shows) : word;
     final end = _ref(shown);
     final cost = m.cost / unitCost / n;
-    final confidence =
-        math.max(0.0, 1.0 - m.per / options.maxPer) * math.max(0.0, 1.0 - cost / options.maxCost);
+    final confidence = math.max(0.0, 1.0 - m.per / options.maxPer) *
+        math.max(0.0, 1.0 - cost / options.maxCost);
     final event = PositionEvent(
       timeMs: _lastFrame * (_frameMs ?? 0),
       referenceVersion: index.version,
       expected: _expectedFor(end),
-      observed: [PositionCandidate(end, _ref(_firstWord(m)), end, confidence, cost, m.per)],
+      observed: [
+        PositionCandidate(
+            end, _ref(_firstWord(m)), end, confidence, cost, m.per)
+      ],
       state: 'locked',
     );
     if (longestSpanAt(_allSpans, _lastWord(m)) != null) _arm = true;
@@ -2500,12 +2784,13 @@ class Tracker {
       votes: 0,
       path: a.path,
     );
-    ({int start, int end, double conf})? heardAt(int j) => j >= 0 && j < frames.length ? frames[j] : null;
+    ({int start, int end, double conf})? heardAt(int j) =>
+        j >= 0 && j < frames.length ? frames[j] : null;
     final word = _lockWord(m, heardAt);
     final end = _ref(word);
     final cost = m.cost / unitCost / text.length;
-    final confidence =
-        math.max(0.0, 1.0 - m.per / options.maxPer) * math.max(0.0, 1.0 - cost / options.maxCost);
+    final confidence = math.max(0.0, 1.0 - m.per / options.maxPer) *
+        math.max(0.0, 1.0 - cost / options.maxCost);
     final withdrawn = <WordRef>[];
     final sortedLit = contest.lit.toList()..sort();
     for (final wi in sortedLit) {
@@ -2516,7 +2801,10 @@ class Tracker {
       timeMs: _lastFrame * (_frameMs ?? 0),
       referenceVersion: index.version,
       expected: _expectedFor(end),
-      observed: [PositionCandidate(end, _ref(_firstWord(m)), end, confidence, cost, m.per)],
+      observed: [
+        PositionCandidate(
+            end, _ref(_firstWord(m)), end, confidence, cost, m.per)
+      ],
       state: 'locked',
       withdrawn: withdrawn.isNotEmpty ? withdrawn : null,
     );
@@ -2534,13 +2822,16 @@ class Tracker {
     final lock = _declaredLock();
     if (lock == null && _opening.length <= _window) return null;
     _rejudge = null;
-    final shown = _last != null && _last!.state == 'locked' && _last!.observed.isNotEmpty
-        ? _last!.observed.first
-        : null;
-    final covers =
-        shown != null && _wordOf(shown.spanStart) <= _declaredFirst && _wordOf(shown.word) >= _declaredFirst;
-    final readOn =
-        shown != null && _wordOf(shown.spanStart) == _moved.start && _wordOf(shown.word) > _moved.word;
+    final shown =
+        _last != null && _last!.state == 'locked' && _last!.observed.isNotEmpty
+            ? _last!.observed.first
+            : null;
+    final covers = shown != null &&
+        _wordOf(shown.spanStart) <= _declaredFirst &&
+        _wordOf(shown.word) >= _declaredFirst;
+    final readOn = shown != null &&
+        _wordOf(shown.spanStart) == _moved.start &&
+        _wordOf(shown.word) > _moved.word;
     if (lock != null && !covers && !readOn) {
       _local = null;
       _weak = false;
@@ -2558,7 +2849,9 @@ class Tracker {
     if (event.state != 'locked' || event.observed.isEmpty) return;
     final c = event.observed.first;
     final endWi = _wordOf(c.word);
-    for (var wi = _wordOf(c.spanStart); wi >= 0 && wi <= endWi; wi = _spokenStep(wi, 1)) {
+    for (var wi = _wordOf(c.spanStart);
+        wi >= 0 && wi <= endWi;
+        wi = _spokenStep(wi, 1)) {
       contest.lit.add(wi);
     }
   }
@@ -2571,7 +2864,8 @@ class Tracker {
       if (split.boundaries.isNotEmpty) {
         _boundaryFrames.addAll(split.boundaries);
         if (_boundaryFrames.length > 512) {
-          _boundaryFrames = _boundaryFrames.sublist(_boundaryFrames.length - 512);
+          _boundaryFrames =
+              _boundaryFrames.sublist(_boundaryFrames.length - 512);
         }
       }
     }
@@ -2584,7 +2878,9 @@ class Tracker {
     }
     if (_local != null || _reacquiring) return _follow(ev);
     if (ev.posteriors != null) {
-      (_posteriors ??= PosteriorFrames(index.tokens.length, boundaryId: _boundaryId)).append(ev.posteriors!);
+      (_posteriors ??=
+              PosteriorFrames(index.tokens.length, boundaryId: _boundaryId))
+          .append(ev.posteriors!);
     }
     final opens = _declaredOffset >= 0 && !_everLocked;
     final events = <PositionEvent>[];
@@ -2599,7 +2895,8 @@ class Tracker {
           _cellAt++;
         }
         if (_local != null) {
-          events.addAll(_follow(ev.copyWith(phonemes: phs.sublist(i), clearPosteriors: true)));
+          events.addAll(_follow(
+              ev.copyWith(phonemes: phs.sublist(i), clearPosteriors: true)));
           return events;
         }
       }
@@ -2609,14 +2906,16 @@ class Tracker {
         if (lock != null) {
           if (phs[i].end + 1 > _lastFrame) _lastFrame = phs[i].end + 1;
           events.add(_openingLock(lock));
-          events.addAll(_follow(ev.copyWith(phonemes: phs.sublist(i + 1), clearPosteriors: true)));
+          events.addAll(_follow(ev.copyWith(
+              phonemes: phs.sublist(i + 1), clearPosteriors: true)));
           return events;
         }
       }
       if (acqMs != null) _cell.add(phs[i]);
     }
     if (acqMs == null) return _acquire(ev.phonemes);
-    final complete = ev.decodedTo == null ? 0 : (ev.decodedTo! * _frameMs!) ~/ acqMs;
+    final complete =
+        ev.decodedTo == null ? 0 : (ev.decodedTo! * _frameMs!) ~/ acqMs;
     while (complete > _cellAt && _local == null) {
       events.addAll(_acquire(_cell));
       _cell = [];

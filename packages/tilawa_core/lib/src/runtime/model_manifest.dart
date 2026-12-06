@@ -124,7 +124,8 @@ class ModelManifest {
       shift: (j['shift'] as num?)?.toInt() ?? 32,
       leftContext: (j['leftContext'] as num?)?.toInt() ?? 128,
       states: [
-        for (final s in j['states'] as List) StateSpec.fromJson(s as Map<String, dynamic>),
+        for (final s in j['states'] as List)
+          StateSpec.fromJson(s as Map<String, dynamic>),
       ],
       file: j['file'] as String? ?? 'model.onnx',
       bytes: (j['bytes'] as num?)?.toInt() ?? 0,

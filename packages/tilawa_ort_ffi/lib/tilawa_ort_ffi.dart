@@ -50,15 +50,20 @@ const int _slotReleaseTensorTypeAndShapeInfo = 99;
 const int _slotReleaseSessionOptions = 100;
 
 final class _OrtApiBase extends ffi.Struct {
-  external ffi.Pointer<ffi.NativeFunction<ffi.Pointer<ffi.Pointer<ffi.Void>> Function(ffi.Uint32)>> getApi;
-  external ffi.Pointer<ffi.NativeFunction<ffi.Pointer<Utf8> Function()>> getVersionString;
+  external ffi.Pointer<
+      ffi.NativeFunction<
+          ffi.Pointer<ffi.Pointer<ffi.Void>> Function(ffi.Uint32)>> getApi;
+  external ffi.Pointer<ffi.NativeFunction<ffi.Pointer<Utf8> Function()>>
+      getVersionString;
 }
 
 typedef _GetApiBaseNative = ffi.Pointer<_OrtApiBase> Function();
 typedef _GetApiBaseDart = ffi.Pointer<_OrtApiBase> Function();
 
-typedef _GetErrorMessageNative = ffi.Pointer<Utf8> Function(ffi.Pointer<ffi.Void>);
-typedef _GetErrorMessageDart = ffi.Pointer<Utf8> Function(ffi.Pointer<ffi.Void>);
+typedef _GetErrorMessageNative = ffi.Pointer<Utf8> Function(
+    ffi.Pointer<ffi.Void>);
+typedef _GetErrorMessageDart = ffi.Pointer<Utf8> Function(
+    ffi.Pointer<ffi.Void>);
 
 typedef _CreateEnvNative = ffi.Pointer<ffi.Void> Function(
   ffi.Int32,
@@ -120,17 +125,25 @@ typedef _RunDart = ffi.Pointer<ffi.Void> Function(
   ffi.Pointer<ffi.Pointer<ffi.Void>>,
 );
 
-typedef _CreateSessionOptionsNative = ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Pointer<ffi.Void>>);
-typedef _CreateSessionOptionsDart = ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Pointer<ffi.Void>>);
+typedef _CreateSessionOptionsNative = ffi.Pointer<ffi.Void> Function(
+    ffi.Pointer<ffi.Pointer<ffi.Void>>);
+typedef _CreateSessionOptionsDart = ffi.Pointer<ffi.Void> Function(
+    ffi.Pointer<ffi.Pointer<ffi.Void>>);
 
-typedef _SetInt32OptNative = ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, ffi.Int32);
-typedef _SetInt32OptDart = ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, int);
+typedef _SetInt32OptNative = ffi.Pointer<ffi.Void> Function(
+    ffi.Pointer<ffi.Void>, ffi.Int32);
+typedef _SetInt32OptDart = ffi.Pointer<ffi.Void> Function(
+    ffi.Pointer<ffi.Void>, int);
 
-typedef _SetIntOptNative = ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, ffi.Int);
-typedef _SetIntOptDart = ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, int);
+typedef _SetIntOptNative = ffi.Pointer<ffi.Void> Function(
+    ffi.Pointer<ffi.Void>, ffi.Int);
+typedef _SetIntOptDart = ffi.Pointer<ffi.Void> Function(
+    ffi.Pointer<ffi.Void>, int);
 
-typedef _SessionGetCountNative = ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Size>);
-typedef _SessionGetCountDart = ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Size>);
+typedef _SessionGetCountNative = ffi.Pointer<ffi.Void> Function(
+    ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Size>);
+typedef _SessionGetCountDart = ffi.Pointer<ffi.Void> Function(
+    ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Size>);
 
 typedef _SessionGetNameNative = ffi.Pointer<ffi.Void> Function(
   ffi.Pointer<ffi.Void>,
@@ -173,11 +186,15 @@ typedef _GetTensorMutableDataDart = ffi.Pointer<ffi.Void> Function(
   ffi.Pointer<ffi.Pointer<ffi.Void>>,
 );
 
-typedef _GetTensorElementTypeNative = ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Int32>);
-typedef _GetTensorElementTypeDart = ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Int32>);
+typedef _GetTensorElementTypeNative = ffi.Pointer<ffi.Void> Function(
+    ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Int32>);
+typedef _GetTensorElementTypeDart = ffi.Pointer<ffi.Void> Function(
+    ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Int32>);
 
-typedef _GetDimensionsCountNative = ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Size>);
-typedef _GetDimensionsCountDart = ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Size>);
+typedef _GetDimensionsCountNative = ffi.Pointer<ffi.Void> Function(
+    ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Size>);
+typedef _GetDimensionsCountDart = ffi.Pointer<ffi.Void> Function(
+    ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Size>);
 
 typedef _GetDimensionsNative = ffi.Pointer<ffi.Void> Function(
   ffi.Pointer<ffi.Void>,
@@ -210,11 +227,15 @@ typedef _CreateCpuMemoryInfoDart = ffi.Pointer<ffi.Void> Function(
   ffi.Pointer<ffi.Pointer<ffi.Void>>,
 );
 
-typedef _AllocatorFreeNative = ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Void>);
-typedef _AllocatorFreeDart = ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Void>);
+typedef _AllocatorFreeNative = ffi.Pointer<ffi.Void> Function(
+    ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Void>);
+typedef _AllocatorFreeDart = ffi.Pointer<ffi.Void> Function(
+    ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Void>);
 
-typedef _GetDefaultAllocatorNative = ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Pointer<ffi.Void>>);
-typedef _GetDefaultAllocatorDart = ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Pointer<ffi.Void>>);
+typedef _GetDefaultAllocatorNative = ffi.Pointer<ffi.Void> Function(
+    ffi.Pointer<ffi.Pointer<ffi.Void>>);
+typedef _GetDefaultAllocatorDart = ffi.Pointer<ffi.Void> Function(
+    ffi.Pointer<ffi.Pointer<ffi.Void>>);
 
 typedef _ReleaseNative = ffi.Void Function(ffi.Pointer<ffi.Void>);
 typedef _ReleaseDart = void Function(ffi.Pointer<ffi.Void>);
@@ -223,58 +244,97 @@ class _OrtApiTable {
   final String version;
   final ffi.Pointer<ffi.Pointer<ffi.Void>> _table;
 
-  late final _GetErrorMessageDart getErrorMessage =
-      _slot(_slotGetErrorMessage).cast<ffi.NativeFunction<_GetErrorMessageNative>>().asFunction();
-  late final _CreateEnvDart createEnv =
-      _slot(_slotCreateEnv).cast<ffi.NativeFunction<_CreateEnvNative>>().asFunction();
-  late final _CreateSessionDart createSession =
-      _slot(_slotCreateSession).cast<ffi.NativeFunction<_CreateSessionNative>>().asFunction();
+  late final _GetErrorMessageDart getErrorMessage = _slot(_slotGetErrorMessage)
+      .cast<ffi.NativeFunction<_GetErrorMessageNative>>()
+      .asFunction();
+  late final _CreateEnvDart createEnv = _slot(_slotCreateEnv)
+      .cast<ffi.NativeFunction<_CreateEnvNative>>()
+      .asFunction();
+  late final _CreateSessionDart createSession = _slot(_slotCreateSession)
+      .cast<ffi.NativeFunction<_CreateSessionNative>>()
+      .asFunction();
   late final _CreateSessionFromArrayDart createSessionFromArray =
-      _slot(_slotCreateSessionFromArray).cast<ffi.NativeFunction<_CreateSessionFromArrayNative>>().asFunction();
+      _slot(_slotCreateSessionFromArray)
+          .cast<ffi.NativeFunction<_CreateSessionFromArrayNative>>()
+          .asFunction();
   late final _RunDart run =
       _slot(_slotRun).cast<ffi.NativeFunction<_RunNative>>().asFunction();
   late final _CreateSessionOptionsDart createSessionOptions =
-      _slot(_slotCreateSessionOptions).cast<ffi.NativeFunction<_CreateSessionOptionsNative>>().asFunction();
-  late final _SetInt32OptDart setGraphOptLevel =
-      _slot(_slotSetGraphOptLevel).cast<ffi.NativeFunction<_SetInt32OptNative>>().asFunction();
+      _slot(_slotCreateSessionOptions)
+          .cast<ffi.NativeFunction<_CreateSessionOptionsNative>>()
+          .asFunction();
+  late final _SetInt32OptDart setGraphOptLevel = _slot(_slotSetGraphOptLevel)
+      .cast<ffi.NativeFunction<_SetInt32OptNative>>()
+      .asFunction();
   late final _SetIntOptDart setIntraOpNumThreads =
-      _slot(_slotSetIntraOpNumThreads).cast<ffi.NativeFunction<_SetIntOptNative>>().asFunction();
+      _slot(_slotSetIntraOpNumThreads)
+          .cast<ffi.NativeFunction<_SetIntOptNative>>()
+          .asFunction();
   late final _SessionGetCountDart sessionGetOutputCount =
-      _slot(_slotSessionGetOutputCount).cast<ffi.NativeFunction<_SessionGetCountNative>>().asFunction();
+      _slot(_slotSessionGetOutputCount)
+          .cast<ffi.NativeFunction<_SessionGetCountNative>>()
+          .asFunction();
   late final _SessionGetNameDart sessionGetOutputName =
-      _slot(_slotSessionGetOutputName).cast<ffi.NativeFunction<_SessionGetNameNative>>().asFunction();
+      _slot(_slotSessionGetOutputName)
+          .cast<ffi.NativeFunction<_SessionGetNameNative>>()
+          .asFunction();
   late final _CreateTensorWithDataDart createTensorWithData =
-      _slot(_slotCreateTensorWithData).cast<ffi.NativeFunction<_CreateTensorWithDataNative>>().asFunction();
+      _slot(_slotCreateTensorWithData)
+          .cast<ffi.NativeFunction<_CreateTensorWithDataNative>>()
+          .asFunction();
   late final _GetTensorMutableDataDart getTensorMutableData =
-      _slot(_slotGetTensorMutableData).cast<ffi.NativeFunction<_GetTensorMutableDataNative>>().asFunction();
+      _slot(_slotGetTensorMutableData)
+          .cast<ffi.NativeFunction<_GetTensorMutableDataNative>>()
+          .asFunction();
   late final _GetTensorElementTypeDart getTensorElementType =
-      _slot(_slotGetTensorElementType).cast<ffi.NativeFunction<_GetTensorElementTypeNative>>().asFunction();
+      _slot(_slotGetTensorElementType)
+          .cast<ffi.NativeFunction<_GetTensorElementTypeNative>>()
+          .asFunction();
   late final _GetDimensionsCountDart getDimensionsCount =
-      _slot(_slotGetDimensionsCount).cast<ffi.NativeFunction<_GetDimensionsCountNative>>().asFunction();
-  late final _GetDimensionsDart getDimensions =
-      _slot(_slotGetDimensions).cast<ffi.NativeFunction<_GetDimensionsNative>>().asFunction();
+      _slot(_slotGetDimensionsCount)
+          .cast<ffi.NativeFunction<_GetDimensionsCountNative>>()
+          .asFunction();
+  late final _GetDimensionsDart getDimensions = _slot(_slotGetDimensions)
+      .cast<ffi.NativeFunction<_GetDimensionsNative>>()
+      .asFunction();
   late final _GetTensorTypeAndShapeDart getTensorTypeAndShape =
-      _slot(_slotGetTensorTypeAndShape).cast<ffi.NativeFunction<_GetTensorTypeAndShapeNative>>().asFunction();
+      _slot(_slotGetTensorTypeAndShape)
+          .cast<ffi.NativeFunction<_GetTensorTypeAndShapeNative>>()
+          .asFunction();
   late final _CreateCpuMemoryInfoDart createCpuMemoryInfo =
-      _slot(_slotCreateCpuMemoryInfo).cast<ffi.NativeFunction<_CreateCpuMemoryInfoNative>>().asFunction();
-  late final _AllocatorFreeDart allocatorFree =
-      _slot(_slotAllocatorFree).cast<ffi.NativeFunction<_AllocatorFreeNative>>().asFunction();
+      _slot(_slotCreateCpuMemoryInfo)
+          .cast<ffi.NativeFunction<_CreateCpuMemoryInfoNative>>()
+          .asFunction();
+  late final _AllocatorFreeDart allocatorFree = _slot(_slotAllocatorFree)
+      .cast<ffi.NativeFunction<_AllocatorFreeNative>>()
+      .asFunction();
   late final _GetDefaultAllocatorDart getAllocatorWithDefaultOptions =
-      _slot(_slotGetAllocatorWithDefaultOptions).cast<ffi.NativeFunction<_GetDefaultAllocatorNative>>().asFunction();
-  late final _ReleaseDart releaseEnv =
-      _slot(_slotReleaseEnv).cast<ffi.NativeFunction<_ReleaseNative>>().asFunction();
-  late final _ReleaseDart releaseStatus =
-      _slot(_slotReleaseStatus).cast<ffi.NativeFunction<_ReleaseNative>>().asFunction();
-  late final _ReleaseDart releaseMemoryInfo =
-      _slot(_slotReleaseMemoryInfo).cast<ffi.NativeFunction<_ReleaseNative>>().asFunction();
-  late final _ReleaseDart releaseSession =
-      _slot(_slotReleaseSession).cast<ffi.NativeFunction<_ReleaseNative>>().asFunction();
-  late final _ReleaseDart releaseValue =
-      _slot(_slotReleaseValue).cast<ffi.NativeFunction<_ReleaseNative>>().asFunction();
+      _slot(_slotGetAllocatorWithDefaultOptions)
+          .cast<ffi.NativeFunction<_GetDefaultAllocatorNative>>()
+          .asFunction();
+  late final _ReleaseDart releaseEnv = _slot(_slotReleaseEnv)
+      .cast<ffi.NativeFunction<_ReleaseNative>>()
+      .asFunction();
+  late final _ReleaseDart releaseStatus = _slot(_slotReleaseStatus)
+      .cast<ffi.NativeFunction<_ReleaseNative>>()
+      .asFunction();
+  late final _ReleaseDart releaseMemoryInfo = _slot(_slotReleaseMemoryInfo)
+      .cast<ffi.NativeFunction<_ReleaseNative>>()
+      .asFunction();
+  late final _ReleaseDart releaseSession = _slot(_slotReleaseSession)
+      .cast<ffi.NativeFunction<_ReleaseNative>>()
+      .asFunction();
+  late final _ReleaseDart releaseValue = _slot(_slotReleaseValue)
+      .cast<ffi.NativeFunction<_ReleaseNative>>()
+      .asFunction();
   late final _ReleaseDart releaseTensorTypeAndShapeInfo =
-      _slot(_slotReleaseTensorTypeAndShapeInfo).cast<ffi.NativeFunction<_ReleaseNative>>().asFunction();
+      _slot(_slotReleaseTensorTypeAndShapeInfo)
+          .cast<ffi.NativeFunction<_ReleaseNative>>()
+          .asFunction();
   late final _ReleaseDart releaseSessionOptions =
-      _slot(_slotReleaseSessionOptions).cast<ffi.NativeFunction<_ReleaseNative>>().asFunction();
+      _slot(_slotReleaseSessionOptions)
+          .cast<ffi.NativeFunction<_ReleaseNative>>()
+          .asFunction();
 
   _OrtApiTable(this.version, this._table);
 
@@ -289,7 +349,8 @@ class _OrtApiTable {
   void check(ffi.Pointer<ffi.Void> status, String context) {
     if (status == ffi.nullptr) return;
     final msgPtr = getErrorMessage(status);
-    final msg = msgPtr == ffi.nullptr ? 'unknown ORT error' : msgPtr.toDartString();
+    final msg =
+        msgPtr == ffi.nullptr ? 'unknown ORT error' : msgPtr.toDartString();
     releaseStatus(status);
     throw StateError('ONNX Runtime $context failed: $msg');
   }
@@ -305,7 +366,8 @@ class _FfiTensorHandle implements OrtTensorHandle {
   final List<int> shape;
   bool _disposed = false;
 
-  _FfiTensorHandle(this._api, this._value, this._ownedBuffer, this.dtype, this.shape);
+  _FfiTensorHandle(
+      this._api, this._value, this._ownedBuffer, this.dtype, this.shape);
 
   int get _elementCount => shape.fold<int>(1, (a, b) => a * b);
 
@@ -317,7 +379,8 @@ class _FfiTensorHandle implements OrtTensorHandle {
     }
     final outPtr = calloc<ffi.Pointer<ffi.Void>>();
     try {
-      _api.check(_api.getTensorMutableData(_value, outPtr), 'GetTensorMutableData');
+      _api.check(
+          _api.getTensorMutableData(_value, outPtr), 'GetTensorMutableData');
       final data = outPtr.value.cast<ffi.Float>().asTypedList(_elementCount);
       return Float32List.fromList(data);
     } finally {
@@ -333,7 +396,8 @@ class _FfiTensorHandle implements OrtTensorHandle {
     }
     final outPtr = calloc<ffi.Pointer<ffi.Void>>();
     try {
-      _api.check(_api.getTensorMutableData(_value, outPtr), 'GetTensorMutableData');
+      _api.check(
+          _api.getTensorMutableData(_value, outPtr), 'GetTensorMutableData');
       final data = outPtr.value.cast<ffi.Int64>().asTypedList(_elementCount);
       return Int64List.fromList(data);
     } finally {
@@ -384,20 +448,27 @@ class FfiOrtSessionBackend implements OrtSessionBackend {
       return ffi.DynamicLibrary.open(explicit);
     }
     if (Platform.isIOS) return ffi.DynamicLibrary.process();
-    if (Platform.isMacOS) return ffi.DynamicLibrary.open('libonnxruntime.dylib');
+    if (Platform.isMacOS)
+      return ffi.DynamicLibrary.open('libonnxruntime.dylib');
     if (Platform.isWindows) return ffi.DynamicLibrary.open('onnxruntime.dll');
     return ffi.DynamicLibrary.open('libonnxruntime.so');
   }
 
   static _OrtApiTable _loadApi(ffi.DynamicLibrary lib) {
-    final getBase = lib.lookupFunction<_GetApiBaseNative, _GetApiBaseDart>('OrtGetApiBase');
+    final getBase =
+        lib.lookupFunction<_GetApiBaseNative, _GetApiBaseDart>('OrtGetApiBase');
     final basePtr = getBase();
     if (basePtr == ffi.nullptr) throw StateError('OrtGetApiBase returned null');
     final base = basePtr.ref;
-    final ver = base.getVersionString.asFunction<ffi.Pointer<Utf8> Function()>()().toDartString();
-    final table = base.getApi.asFunction<ffi.Pointer<ffi.Pointer<ffi.Void>> Function(int)>()(_ortApiVersion);
+    final ver = base.getVersionString
+        .asFunction<ffi.Pointer<Utf8> Function()>()()
+        .toDartString();
+    final table = base.getApi
+            .asFunction<ffi.Pointer<ffi.Pointer<ffi.Void>> Function(int)>()(
+        _ortApiVersion);
     if (table == ffi.nullptr) {
-      throw StateError('ONNX Runtime $ver does not support ORT_API_VERSION $_ortApiVersion');
+      throw StateError(
+          'ONNX Runtime $ver does not support ORT_API_VERSION $_ortApiVersion');
     }
     return _OrtApiTable(ver, table);
   }
@@ -441,12 +512,15 @@ class FfiOrtSessionBackend implements OrtSessionBackend {
       api.check(api.createSessionOptions(optsOut), 'CreateSessionOptions');
       final opts = optsOut.value;
       try {
-        api.check(api.setIntraOpNumThreads(opts, threads), 'SetIntraOpNumThreads');
-        api.check(api.setGraphOptLevel(opts, _ortEnableAll), 'SetSessionGraphOptimizationLevel');
+        api.check(
+            api.setIntraOpNumThreads(opts, threads), 'SetIntraOpNumThreads');
+        api.check(api.setGraphOptLevel(opts, _ortEnableAll),
+            'SetSessionGraphOptimizationLevel');
         if (modelPath != null) {
           final pathPtr = modelPath.toNativeUtf8();
           try {
-            api.check(api.createSession(env, pathPtr, opts, sessOut), 'CreateSession');
+            api.check(api.createSession(env, pathPtr, opts, sessOut),
+                'CreateSession');
           } finally {
             calloc.free(pathPtr);
           }
@@ -455,21 +529,26 @@ class FfiOrtSessionBackend implements OrtSessionBackend {
           buf.asTypedList(modelBytes.length).setAll(0, modelBytes);
           try {
             api.check(
-              api.createSessionFromArray(env, buf.cast(), modelBytes.length, opts, sessOut),
+              api.createSessionFromArray(
+                  env, buf.cast(), modelBytes.length, opts, sessOut),
               'CreateSessionFromArray',
             );
           } finally {
             calloc.free(buf);
           }
         } else {
-          throw ArgumentError('Either modelPath or modelBytes must be provided');
+          throw ArgumentError(
+              'Either modelPath or modelBytes must be provided');
         }
       } finally {
         api.releaseSessionOptions(opts);
       }
 
       final session = sessOut.value;
-      api.check(api.createCpuMemoryInfo(_ortArenaAllocator, _ortMemTypeDefault, memOut), 'CreateCpuMemoryInfo');
+      api.check(
+          api.createCpuMemoryInfo(
+              _ortArenaAllocator, _ortMemTypeDefault, memOut),
+          'CreateCpuMemoryInfo');
       final memInfo = memOut.value;
 
       // Query output names once and cache C strings for Run().
@@ -478,14 +557,18 @@ class FfiOrtSessionBackend implements OrtSessionBackend {
       final nameOut = calloc<ffi.Pointer<Utf8>>();
       final outputNames = <String>[];
       try {
-        api.check(api.getAllocatorWithDefaultOptions(allocOut), 'GetAllocatorWithDefaultOptions');
+        api.check(api.getAllocatorWithDefaultOptions(allocOut),
+            'GetAllocatorWithDefaultOptions');
         final alloc = allocOut.value;
-        api.check(api.sessionGetOutputCount(session, countOut), 'SessionGetOutputCount');
+        api.check(api.sessionGetOutputCount(session, countOut),
+            'SessionGetOutputCount');
         final count = countOut.value;
         for (var i = 0; i < count; i++) {
-          api.check(api.sessionGetOutputName(session, i, alloc, nameOut), 'SessionGetOutputName');
+          api.check(api.sessionGetOutputName(session, i, alloc, nameOut),
+              'SessionGetOutputName');
           outputNames.add(nameOut.value.toDartString());
-          api.check(api.allocatorFree(alloc, nameOut.value.cast()), 'AllocatorFree');
+          api.check(
+              api.allocatorFree(alloc, nameOut.value.cast()), 'AllocatorFree');
         }
       } finally {
         calloc.free(countOut);
@@ -499,7 +582,8 @@ class FfiOrtSessionBackend implements OrtSessionBackend {
         nameArray[i] = namePtrs[i];
       }
 
-      return FfiOrtSessionBackend._(api, env, session, memInfo, outputNames, namePtrs, nameArray);
+      return FfiOrtSessionBackend._(
+          api, env, session, memInfo, outputNames, namePtrs, nameArray);
     } finally {
       calloc.free(logId);
       calloc.free(envOut);
@@ -510,7 +594,8 @@ class FfiOrtSessionBackend implements OrtSessionBackend {
   }
 
   @override
-  Future<OrtTensorHandle> createFloat32Tensor(Float32List data, List<int> shape) async {
+  Future<OrtTensorHandle> createFloat32Tensor(
+      Float32List data, List<int> shape) async {
     final buf = calloc<ffi.Float>(data.length);
     buf.asTypedList(data.length).setAll(0, data);
     final shapePtr = calloc<ffi.Int64>(shape.length);
@@ -531,7 +616,8 @@ class FfiOrtSessionBackend implements OrtSessionBackend {
         ),
         'CreateTensorWithDataAsOrtValue(float32)',
       );
-      return _FfiTensorHandle(_api, outVal.value, buf.cast(), OrtTensorDType.float32, List<int>.unmodifiable(shape));
+      return _FfiTensorHandle(_api, outVal.value, buf.cast(),
+          OrtTensorDType.float32, List<int>.unmodifiable(shape));
     } catch (_) {
       calloc.free(buf);
       rethrow;
@@ -542,7 +628,8 @@ class FfiOrtSessionBackend implements OrtSessionBackend {
   }
 
   @override
-  Future<OrtTensorHandle> createInt64Tensor(Int64List data, List<int> shape) async {
+  Future<OrtTensorHandle> createInt64Tensor(
+      Int64List data, List<int> shape) async {
     final buf = calloc<ffi.Int64>(data.length);
     buf.asTypedList(data.length).setAll(0, data);
     final shapePtr = calloc<ffi.Int64>(shape.length);
@@ -563,7 +650,8 @@ class FfiOrtSessionBackend implements OrtSessionBackend {
         ),
         'CreateTensorWithDataAsOrtValue(int64)',
       );
-      return _FfiTensorHandle(_api, outVal.value, buf.cast(), OrtTensorDType.int64, List<int>.unmodifiable(shape));
+      return _FfiTensorHandle(_api, outVal.value, buf.cast(),
+          OrtTensorDType.int64, List<int>.unmodifiable(shape));
     } catch (_) {
       calloc.free(buf);
       rethrow;
@@ -574,7 +662,8 @@ class FfiOrtSessionBackend implements OrtSessionBackend {
   }
 
   @override
-  Future<Map<String, OrtTensorHandle>> run(Map<String, OrtTensorHandle> feeds) async {
+  Future<Map<String, OrtTensorHandle>> run(
+      Map<String, OrtTensorHandle> feeds) async {
     if (_disposed) throw StateError('Session already disposed');
     final inEntries = feeds.entries.toList(growable: false);
     final inCount = inEntries.length;
@@ -592,7 +681,8 @@ class FfiOrtSessionBackend implements OrtSessionBackend {
         inNameArr[i] = namePtr;
         final handle = inEntries[i].value;
         if (handle is! _FfiTensorHandle) {
-          throw ArgumentError('Feed "${inEntries[i].key}" is not an FfiOrtSessionBackend handle');
+          throw ArgumentError(
+              'Feed "${inEntries[i].key}" is not an FfiOrtSessionBackend handle');
         }
         inValArr[i] = handle._value;
       }
@@ -615,7 +705,8 @@ class FfiOrtSessionBackend implements OrtSessionBackend {
       for (var i = 0; i < outCount; i++) {
         final val = outValArr[i];
         final meta = _readTypeAndShape(val);
-        result[outputNames[i]] = _FfiTensorHandle(_api, val, null, meta.dtype, meta.shape);
+        result[outputNames[i]] =
+            _FfiTensorHandle(_api, val, null, meta.dtype, meta.shape);
       }
       return result;
     } finally {
@@ -628,24 +719,31 @@ class FfiOrtSessionBackend implements OrtSessionBackend {
     }
   }
 
-  ({OrtTensorDType dtype, List<int> shape}) _readTypeAndShape(ffi.Pointer<ffi.Void> val) {
+  ({OrtTensorDType dtype, List<int> shape}) _readTypeAndShape(
+      ffi.Pointer<ffi.Void> val) {
     final infoOut = calloc<ffi.Pointer<ffi.Void>>();
     final elemTypeOut = calloc<ffi.Int32>();
     final dimsCountOut = calloc<ffi.Size>();
     try {
-      _api.check(_api.getTensorTypeAndShape(val, infoOut), 'GetTensorTypeAndShape');
+      _api.check(
+          _api.getTensorTypeAndShape(val, infoOut), 'GetTensorTypeAndShape');
       final info = infoOut.value;
       try {
-        _api.check(_api.getTensorElementType(info, elemTypeOut), 'GetTensorElementType');
-        _api.check(_api.getDimensionsCount(info, dimsCountOut), 'GetDimensionsCount');
+        _api.check(_api.getTensorElementType(info, elemTypeOut),
+            'GetTensorElementType');
+        _api.check(
+            _api.getDimensionsCount(info, dimsCountOut), 'GetDimensionsCount');
         final rank = dimsCountOut.value;
         final dimsPtr = calloc<ffi.Int64>(rank == 0 ? 1 : rank);
         try {
           if (rank > 0) {
-            _api.check(_api.getDimensions(info, dimsPtr, rank), 'GetDimensions');
+            _api.check(
+                _api.getDimensions(info, dimsPtr, rank), 'GetDimensions');
           }
           final shape = [for (var i = 0; i < rank; i++) dimsPtr[i]];
-          final dtype = elemTypeOut.value == _ortTensorInt64 ? OrtTensorDType.int64 : OrtTensorDType.float32;
+          final dtype = elemTypeOut.value == _ortTensorInt64
+              ? OrtTensorDType.int64
+              : OrtTensorDType.float32;
           return (dtype: dtype, shape: List<int>.unmodifiable(shape));
         } finally {
           calloc.free(dimsPtr);

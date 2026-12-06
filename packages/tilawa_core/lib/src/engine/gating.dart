@@ -32,7 +32,8 @@ class GatingConfig {
     this.suppressAbove = 0.95,
   });
 
-  GatingConfig copyWith({bool? enabled, bool? absenceSpanQuality}) => GatingConfig(
+  GatingConfig copyWith({bool? enabled, bool? absenceSpanQuality}) =>
+      GatingConfig(
         enabled: enabled ?? this.enabled,
         alpha: alpha,
         entropy: entropy,
@@ -92,12 +93,15 @@ double _ramp(double? x, double good, double bad) {
   return t * t * (3.0 - 2.0 * t);
 }
 
-double gatingUncertainty(FrameStats stats, [GatingConfig cfg = const GatingConfig(), ErrorClass? cls]) {
+double gatingUncertainty(FrameStats stats,
+    [GatingConfig cfg = const GatingConfig(), ErrorClass? cls]) {
   final entropy = _ramp(stats.entropy, cfg.entropy.clean, cfg.entropy.noisy);
   final mean = _ramp(stats.confMean, cfg.conf.clean, cfg.conf.noisy);
   final snr = _ramp(stats.snr, cfg.snr.clean, cfg.snr.noisy);
-  if (cfg.absenceSpanQuality && (cls == 'omitted_word' || cls == 'skipped_passage')) {
-    return math.max(entropy, stats.confMean != null && stats.confMean!.isFinite ? mean : snr);
+  if (cfg.absenceSpanQuality &&
+      (cls == 'omitted_word' || cls == 'skipped_passage')) {
+    return math.max(entropy,
+        stats.confMean != null && stats.confMean!.isFinite ? mean : snr);
   }
   final minC = _ramp(stats.confMin, cfg.confMin.clean, cfg.confMin.noisy);
   return 1.0 - (1.0 - entropy) * (1.0 - mean) * (1.0 - minC) * (1.0 - snr);
@@ -105,13 +109,22 @@ double gatingUncertainty(FrameStats stats, [GatingConfig cfg = const GatingConfi
 
 GateResult gate(GateInput input, [GatingConfig cfg = const GatingConfig()]) {
   final alpha = cfg.alpha?[input.cls] ?? defaultGatingAlpha[input.cls] ?? 0.8;
-  final inter1 = input.llrInter1 != null && input.llrInter1!.isFinite ? input.llrInter1 : null;
+  final inter1 = input.llrInter1 != null && input.llrInter1!.isFinite
+      ? input.llrInter1
+      : null;
   final fused = inter1 == null || !input.llrFinal.isFinite
       ? input.llrFinal
       : alpha * input.llrFinal + (1.0 - alpha) * inter1;
   final u = gatingUncertainty(input.stats, cfg, input.cls);
   final required = input.need * (1.0 + cfg.marginGain * u);
-  final agree = u <= cfg.agreeAbove || inter1 == null || inter1 >= cfg.agreeShare * input.need;
+  final agree = u <= cfg.agreeAbove ||
+      inter1 == null ||
+      inter1 >= cfg.agreeShare * input.need;
   final pass = u < cfg.suppressAbove && fused >= required && agree;
-  return GateResult(pass: pass, fused: fused, required: required, uncertainty: u, agree: agree);
+  return GateResult(
+      pass: pass,
+      fused: fused,
+      required: required,
+      uncertainty: u,
+      agree: agree);
 }

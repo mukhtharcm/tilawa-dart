@@ -24,7 +24,8 @@ class SeamInsertionEvidence {
         'marginal': marginal,
       };
 
-  factory SeamInsertionEvidence.fromJson(Map<String, dynamic> j) => SeamInsertionEvidence(
+  factory SeamInsertionEvidence.fromJson(Map<String, dynamic> j) =>
+      SeamInsertionEvidence(
         word: WordRef.fromJson(j['word'] as Map<String, dynamic>),
         observed: j['observed'] as String,
         fromFrame: (j['fromFrame'] as num).toInt(),
@@ -40,14 +41,16 @@ class DecodedPhoneme {
   final double conf;
   final List<SeamInsertionEvidence>? seamInsertions;
 
-  const DecodedPhoneme(this.p, this.start, this.end, this.conf, {this.seamInsertions});
+  const DecodedPhoneme(this.p, this.start, this.end, this.conf,
+      {this.seamInsertions});
 
   Map<String, dynamic> toJson() => {
         'p': p,
         'start': start,
         'end': end,
         'conf': conf,
-        if (seamInsertions != null) 'seamInsertions': [for (final s in seamInsertions!) s.toJson()],
+        if (seamInsertions != null)
+          'seamInsertions': [for (final s in seamInsertions!) s.toJson()],
       };
 
   factory DecodedPhoneme.fromJson(Map<String, dynamic> j) => DecodedPhoneme(
@@ -56,7 +59,8 @@ class DecodedPhoneme {
         (j['end'] as num).toInt(),
         (j['conf'] as num).toDouble(),
         seamInsertions: (j['seamInsertions'] as List?)
-            ?.map((e) => SeamInsertionEvidence.fromJson(e as Map<String, dynamic>))
+            ?.map((e) =>
+                SeamInsertionEvidence.fromJson(e as Map<String, dynamic>))
             .toList(),
       );
 }
@@ -143,7 +147,8 @@ class AuxHeadPosteriors {
   static List<double>? _dlist(Object? v) =>
       v == null ? null : [for (final x in v as List) (x as num).toDouble()];
 
-  factory AuxHeadPosteriors.fromJson(Map<String, dynamic> j) => AuxHeadPosteriors(
+  factory AuxHeadPosteriors.fromJson(Map<String, dynamic> j) =>
+      AuxHeadPosteriors(
         startFrame: (j['startFrame'] as num).toInt(),
         nFrames: (j['nFrames'] as num).toInt(),
         timing: _dlist(j['timing']),
@@ -183,13 +188,16 @@ class MultiHeadPosteriors {
         if (aux != null) 'aux': aux!.toJson(),
       };
 
-  factory MultiHeadPosteriors.fromJson(Map<String, dynamic> j) => MultiHeadPosteriors(
+  factory MultiHeadPosteriors.fromJson(Map<String, dynamic> j) =>
+      MultiHeadPosteriors(
         startFrame: (j['startFrame'] as num).toInt(),
         nFrames: (j['nFrames'] as num).toInt(),
         vocab: (j['vocab'] as num).toInt(),
         inter1: AuxHeadPosteriors._dlist(j['inter1']),
         snr: AuxHeadPosteriors._dlist(j['snr']),
-        aux: j['aux'] == null ? null : AuxHeadPosteriors.fromJson(j['aux'] as Map<String, dynamic>),
+        aux: j['aux'] == null
+            ? null
+            : AuxHeadPosteriors.fromJson(j['aux'] as Map<String, dynamic>),
       );
 }
 
@@ -239,7 +247,10 @@ class PhonemeEvidence {
   factory PhonemeEvidence.fromJson(Map<String, dynamic> j) => PhonemeEvidence(
         j['inventory'] as String,
         (j['frameMs'] as num).toInt(),
-        [for (final p in j['phonemes'] as List) DecodedPhoneme.fromJson(p as Map<String, dynamic>)],
+        [
+          for (final p in j['phonemes'] as List)
+            DecodedPhoneme.fromJson(p as Map<String, dynamic>)
+        ],
         posteriors: j['posteriors'] == null
             ? null
             : TopKPosteriors.fromJson(j['posteriors'] as Map<String, dynamic>),

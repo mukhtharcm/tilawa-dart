@@ -1,3 +1,10 @@
+## 0.2.0
+
+* Added `TilawaWorker`, a built-in background Dart `Isolate` helper (with automatic `BackgroundIsolateBinaryMessenger` setup, `startFreeRecitation`, `startMemorization`, zero-copy `pushPcm16`/`pushFloat32`, and typed `TilawaWorkerEvent` streams).
+* Added a complete runnable Flutter Material 3 example app (`example/lib/main.dart`) showing model download progress, Follow vs Check mistakes mode, and live tracking/mistakes UI.
+* Upgraded README with badges, quickstart recipes, and Android R8 / iOS 16 setup guides.
+* Formatted all Dart sources for full pub.dev score compliance.
+
 ## 0.1.0
 
 * Initial release of `tilawa_flutter` for Flutter (`flutter_onnxruntime` backend + full re-export of `tilawa_core`).

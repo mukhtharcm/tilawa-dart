@@ -1,3 +1,7 @@
+## 0.1.1
+
+* Improved documentation, README badges/guides, and consistent Dart formatting across all files.
+
 ## 0.1.0
 
 * Initial pure-Dart release of `tilawa_core` aligned with `@tilawa/core 2.1.0`.

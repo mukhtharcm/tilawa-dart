@@ -25,23 +25,36 @@ String? _findOrtLib() {
 void main() {
   final ortLib = _findOrtLib();
 
-  test('FfiOrtSessionBackend + TilawaListener runs tiny-v2 multi-head model', () async {
+  test('FfiOrtSessionBackend + TilawaListener runs tiny-v2 multi-head model',
+      () async {
     if (ortLib == null) {
-      markTestSkipped('Set ORT_LIB_PATH to libonnxruntime.{so,dylib,dll} to run FFI tests');
+      markTestSkipped(
+          'Set ORT_LIB_PATH to libonnxruntime.{so,dylib,dll} to run FFI tests');
       return;
     }
-    final manifestFile = File('../tilawa_core/test/fixtures/tiny-v2/manifest.json');
+    final manifestFile =
+        File('../tilawa_core/test/fixtures/tiny-v2/manifest.json');
     final modelFile = File('../tilawa_core/test/fixtures/tiny-v2/model.onnx');
     final manifest = ModelManifest.fromJson(
       jsonDecode(manifestFile.readAsStringSync()) as Map<String, dynamic>,
     );
 
-    final backend = FfiOrtSessionBackend.loadFile(modelFile.path, libraryPath: ortLib);
+    final backend =
+        FfiOrtSessionBackend.loadFile(modelFile.path, libraryPath: ortLib);
     final listener = TilawaListener(backend: backend, manifest: manifest);
 
     try {
       expect(backend.backendName, startsWith('ort_ffi-'));
-      expect(backend.outputNames, containsAll(['log_probs', 'inter1_log_probs', 'timing_log_probs', 'gem', 'boundary', 'conf']));
+      expect(
+          backend.outputNames,
+          containsAll([
+            'log_probs',
+            'inter1_log_probs',
+            'timing_log_probs',
+            'gem',
+            'boundary',
+            'conf'
+          ]));
 
       // 1.5 s of 440 Hz tone at 16 kHz.
       final samples = Float32List(24000);
@@ -52,7 +65,8 @@ void main() {
       final chunks = <PhonemeEvidence>[];
       for (var off = 0; off < samples.length; off += 3200) {
         final end = math.min(off + 3200, samples.length);
-        final ev = await listener.push(Float32List.sublistView(samples, off, end));
+        final ev =
+            await listener.push(Float32List.sublistView(samples, off, end));
         if (ev != null) chunks.add(ev);
       }
       final tail = await listener.end();
@@ -60,7 +74,8 @@ void main() {
 
       expect(listener.isMultiHead, isTrue);
       expect(chunks, isNotEmpty);
-      final totalFrames = chunks.fold<int>(0, (s, c) => s + (c.posteriors?.nFrames ?? 0));
+      final totalFrames =
+          chunks.fold<int>(0, (s, c) => s + (c.posteriors?.nFrames ?? 0));
       expect(totalFrames, greaterThan(30));
 
       final firstWithHeads = chunks.firstWhere((c) => c.heads != null);
@@ -76,18 +91,27 @@ void main() {
     }
   });
 
-  test('FfiOrtSessionBackend + TilawaListener decodes real v2 lite model on WAV audio', () async {
+  test(
+      'FfiOrtSessionBackend + TilawaListener decodes real v2 lite model on WAV audio',
+      () async {
     final modelPath = Platform.environment['TILAWA_TEST_MODEL'];
     final wavPath = Platform.environment['TILAWA_TEST_WAV'];
-    if (ortLib == null || modelPath == null || wavPath == null || !File(modelPath).existsSync() || !File(wavPath).existsSync()) {
-      markTestSkipped('Set ORT_LIB_PATH, TILAWA_TEST_MODEL, and TILAWA_TEST_WAV to run real-audio decode test');
+    if (ortLib == null ||
+        modelPath == null ||
+        wavPath == null ||
+        !File(modelPath).existsSync() ||
+        !File(wavPath).existsSync()) {
+      markTestSkipped(
+          'Set ORT_LIB_PATH, TILAWA_TEST_MODEL, and TILAWA_TEST_WAV to run real-audio decode test');
       return;
     }
     final modelFile = File(modelPath);
     final wavFile = File(wavPath);
 
-    final backend = FfiOrtSessionBackend.loadFile(modelFile.path, libraryPath: ortLib, threads: 2);
-    final listener = TilawaListener(backend: backend, manifest: TilawaModelRegistry.v2LiteManifest);
+    final backend = FfiOrtSessionBackend.loadFile(modelFile.path,
+        libraryPath: ortLib, threads: 2);
+    final listener = TilawaListener(
+        backend: backend, manifest: TilawaModelRegistry.v2LiteManifest);
     try {
       final wav = readWav(wavFile.readAsBytesSync());
       final sw = Stopwatch()..start();
@@ -95,7 +119,9 @@ void main() {
       var headFrames = 0;
       for (var off = 0; off < wav.samples.length; off += 3200) {
         final end = math.min(off + 3200, wav.samples.length);
-        final ev = await listener.push(Float32List.sublistView(wav.samples, off, end), sampleRate: wav.sampleRate);
+        final ev = await listener.push(
+            Float32List.sublistView(wav.samples, off, end),
+            sampleRate: wav.sampleRate);
         if (ev != null) {
           phonemes.addAll(ev.phonemes);
           headFrames += ev.heads?.nFrames ?? 0;
@@ -129,7 +155,9 @@ void main() {
     }
   });
 
-  test('Full TilawaEngine (lite-v2 + ref-v3 + Tracker + Checker) locks Ya-Sin on WAV audio', () async {
+  test(
+      'Full TilawaEngine (lite-v2 + ref-v3 + Tracker + Checker) locks Ya-Sin on WAV audio',
+      () async {
     final modelPath = Platform.environment['TILAWA_TEST_MODEL'];
     final refV3Path = Platform.environment['TILAWA_REF_V3'];
     final phrasesPath = Platform.environment['TILAWA_PHRASES'];
@@ -141,7 +169,8 @@ void main() {
         !File(modelPath).existsSync() ||
         !File(refV3Path).existsSync() ||
         !File(wavPath).existsSync()) {
-      markTestSkipped('Set ORT_LIB_PATH, TILAWA_TEST_MODEL, TILAWA_REF_V3, and TILAWA_TEST_WAV to run full engine test');
+      markTestSkipped(
+          'Set ORT_LIB_PATH, TILAWA_TEST_MODEL, TILAWA_REF_V3, and TILAWA_TEST_WAV to run full engine test');
       return;
     }
     final modelFile = File(modelPath);
@@ -149,11 +178,14 @@ void main() {
     final phrasesFile = phrasesPath != null ? File(phrasesPath) : null;
     final wavFile = File(wavPath);
 
-    final ref = loadReferenceIndex(jsonDecode(refV3File.readAsStringSync()) as Map<String, dynamic>);
+    final ref = loadReferenceIndex(
+        jsonDecode(refV3File.readAsStringSync()) as Map<String, dynamic>);
     final phrases = (phrasesFile != null && phrasesFile.existsSync())
-        ? parsePhrases(jsonDecode(phrasesFile.readAsStringSync()) as Map<String, dynamic>)
+        ? parsePhrases(
+            jsonDecode(phrasesFile.readAsStringSync()) as Map<String, dynamic>)
         : const <Phrase>[];
-    final backend = FfiOrtSessionBackend.loadFile(modelFile.path, libraryPath: ortLib, threads: 2);
+    final backend = FfiOrtSessionBackend.loadFile(modelFile.path,
+        libraryPath: ortLib, threads: 2);
     final engine = TilawaEngine(
       backend: backend,
       manifest: TilawaModelRegistry.v2LiteManifest,
@@ -164,18 +196,24 @@ void main() {
     );
     final session = engine.startFreeRecitation();
     try {
-      expect(engine.capabilities.supported, containsAll(memorizationErrorClasses));
+      expect(
+          engine.capabilities.supported, containsAll(memorizationErrorClasses));
       final wav = readWav(wavFile.readAsBytesSync());
       final allEvents = <EngineEvent>[];
       final sw = Stopwatch()..start();
       for (var off = 0; off < wav.samples.length; off += 3200) {
         final end = math.min(off + 3200, wav.samples.length);
-        allEvents.addAll(await session.pushAudio(Float32List.sublistView(wav.samples, off, end), sampleRate: wav.sampleRate));
+        allEvents.addAll(await session.pushAudio(
+            Float32List.sublistView(wav.samples, off, end),
+            sampleRate: wav.sampleRate));
       }
       allEvents.addAll(await session.end());
       sw.stop();
 
-      final locked = allEvents.whereType<PositionEvent>().where((e) => e.state == 'locked').toList();
+      final locked = allEvents
+          .whereType<PositionEvent>()
+          .where((e) => e.state == 'locked')
+          .toList();
       final mistakes = session.mistakes();
       // ignore: avoid_print
       print('Full TilawaEngine on yasin.wav: ${locked.length} locked events '

@@ -14,7 +14,8 @@ class AlignmentOp {
       : op = AlignOpKind.match,
         obs = null;
 
-  AlignmentOp.sub(this.ref, this.obs, this.refAt, this.obsAt) : op = AlignOpKind.sub;
+  AlignmentOp.sub(this.ref, this.obs, this.refAt, this.obsAt)
+      : op = AlignOpKind.sub;
 
   AlignmentOp.del(this.ref, this.refAt)
       : op = AlignOpKind.del,

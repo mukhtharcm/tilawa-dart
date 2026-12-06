@@ -24,9 +24,10 @@ jobs:
           dart analyze packages/tilawa_ort_ffi
           flutter analyze packages/tilawa_flutter
 
-      - name: Test tilawa_core
-        working-directory: packages/tilawa_core
-        run: dart test
+      - name: Test tilawa_core and tilawa_flutter
+        run: |
+          (cd packages/tilawa_core && dart test)
+          (cd packages/tilawa_flutter && flutter test)
 
       - name: Publish dry-run (tilawa_core)
         working-directory: packages/tilawa_core

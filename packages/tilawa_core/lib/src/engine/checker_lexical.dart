@@ -8,7 +8,8 @@ import 'reference.dart';
 const int _endMax = 4;
 const Set<String> _mark = {'\u0687', '\u06dc', '\u0619'};
 
-String _form(String s) => collapseHeld([for (var i = 0; i < s.length; i++) s[i]]).join();
+String _form(String s) =>
+    collapseHeld([for (var i = 0; i < s.length; i++) s[i]]).join();
 
 ({String stem, String sa, String sb})? _residual(String a, String b) {
   var i = 0;
@@ -17,7 +18,11 @@ String _form(String s) => collapseHeld([for (var i = 0; i < s.length; i++) s[i]]
   }
   final sa = a.substring(i);
   final sb = b.substring(i);
-  if (i == 0 || sa.length > _endMax || sb.length > _endMax || i <= sa.length || i <= sb.length) return null;
+  if (i == 0 ||
+      sa.length > _endMax ||
+      sb.length > _endMax ||
+      i <= sa.length ||
+      i <= sb.length) return null;
   return (stem: a.substring(0, i), sa: sa, sb: sb);
 }
 
@@ -51,7 +56,8 @@ double _endingCost(String stem, String sa, String sb) {
     for (var j = 1; j <= m; j++) {
       final sub = row[j - 1] + subCost(sa[i - 1], sb[j - 1]);
       final del = row[j] + deletionCost(ref, base + i - 1);
-      final ins = next[j - 1] + insertionCost(ref, base + i, sb[j - 1], ref.length);
+      final ins =
+          next[j - 1] + insertionCost(ref, base + i, sb[j - 1], ref.length);
       next[j] = math.min(sub, math.min(del, ins));
     }
     row = next;
@@ -100,12 +106,15 @@ int hardConsonantEdits(String expected, String observed) {
           }
           final ni = i + di;
           final nj = j + dj;
-          final keepR = activeR && ni < r.length && i < r.length && r[ni].run == r[i].run;
-          final keepO = activeO && nj < o.length && j < o.length && o[nj].run == o[j].run;
+          final keepR =
+              activeR && ni < r.length && i < r.length && r[ni].run == r[i].run;
+          final keepO =
+              activeO && nj < o.length && j < o.length && o[nj].run == o[j].run;
           final finished = joined
               ? ((!keepR && !keepO) ? 1 : 0)
               : ((activeR && !keepR) ? 1 : 0) + ((activeO && !keepO) ? 1 : 0);
-          final next = keepR && keepO ? (joined ? 4 : 3) : (keepR ? 1 : (keepO ? 2 : 0));
+          final next =
+              keepR && keepO ? (joined ? 4 : 3) : (keepR ? 1 : (keepO ? 2 : 0));
           final to = cell(ni, nj, next);
           final c = cost[from] + charge;
           final h = closed[from] + finished;
@@ -115,9 +124,12 @@ int hardConsonantEdits(String expected, String observed) {
           }
         }
 
-        if (i < r.length && j < o.length) step(1, 1, subCost(a[r[i].at], b[o[j].at]));
+        if (i < r.length && j < o.length)
+          step(1, 1, subCost(a[r[i].at], b[o[j].at]));
         if (i < r.length) step(1, 0, deletionCost(a, r[i].at));
-        if (j < o.length) step(0, 1, insertionCost(a, i < r.length ? r[i].at : a.length, b[o[j].at]));
+        if (j < o.length)
+          step(0, 1,
+              insertionCost(a, i < r.length ? r[i].at : a.length, b[o[j].at]));
       }
     }
   }
@@ -164,7 +176,8 @@ class LexicalWords {
 
     int neighbor(int wi, int dir) {
       var at = wi + dir;
-      while (sameAyah(wi, at) && _index.words[at].start == _index.words[at].end) {
+      while (
+          sameAyah(wi, at) && _index.words[at].start == _index.words[at].end) {
         at += dir;
       }
       return sameAyah(wi, at) ? at : -1;
@@ -236,7 +249,8 @@ class LexicalWords {
     }
   }
 
-  String _word(int wi) => _index.phonemes.substring(_index.words[wi].start, _index.words[wi].end);
+  String _word(int wi) =>
+      _index.phonemes.substring(_index.words[wi].start, _index.words[wi].end);
 
   static String? _boundary(String text, bool before) {
     final f = _form(text);
@@ -244,16 +258,21 @@ class LexicalWords {
     return before ? f[f.length - 1] : f[0];
   }
 
-  static String _contextKey(String? before, String? after) => '${before ?? "^"}|${after ?? "\$"}';
+  static String _contextKey(String? before, String? after) =>
+      '${before ?? "^"}|${after ?? "\$"}';
 
-  static String _norm(String s) =>
-      collapseHeld([for (var i = 0; i < s.length; i++) if (!_mark.contains(s[i])) s[i]]).join();
+  static String _norm(String s) => collapseHeld([
+        for (var i = 0; i < s.length; i++)
+          if (!_mark.contains(s[i])) s[i]
+      ]).join();
 
   static bool _same(String a, String b) {
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
       if (a[i] == b[i]) continue;
-      if (consonants.contains(a[i]) || consonants.contains(b[i]) || subCost(a[i], b[i]) >= unitCost) {
+      if (consonants.contains(a[i]) ||
+          consonants.contains(b[i]) ||
+          subCost(a[i], b[i]) >= unitCost) {
         return false;
       }
     }
@@ -307,15 +326,19 @@ class LexicalWords {
       for (final alt in _byStem[stem] ?? const <String>[]) {
         if (own.contains(alt)) continue;
         final fromWritten = _residual(written.f, alt);
-        if (fromWritten == null || _endSegment(fromWritten.sa, fromWritten.sb) == null) continue;
+        if (fromWritten == null ||
+            _endSegment(fromWritten.sa, fromWritten.sb) == null) continue;
         final fromHeard = _residual(alt, heard);
         if (fromHeard == null) continue;
-        best = math.min(best, _endingCost(fromHeard.stem, fromHeard.sa, fromHeard.sb));
+        best = math.min(
+            best, _endingCost(fromHeard.stem, fromHeard.sa, fromHeard.sb));
       }
     }
     if (written.cost - best < unitCost) return null;
     final diff = _residual(written.f, heard);
-    return diff == null ? null : (observedConsonant: _consonantsOf(diff.sb).isNotEmpty);
+    return diff == null
+        ? null
+        : (observedConsonant: _consonantsOf(diff.sb).isNotEmpty);
   }
 
   List<String> droppedSuffixes(int wi) {
@@ -333,7 +356,9 @@ class LexicalWords {
       for (final alt in _byStem[stem] ?? const <String>[]) {
         if (own.contains(alt) || alt.length >= written.length) continue;
         final r = _residual(written, alt);
-        if (r == null || _consonantsOf(r.sa).isEmpty || _consonantsOf(r.sb).isNotEmpty) continue;
+        if (r == null ||
+            _consonantsOf(r.sa).isEmpty ||
+            _consonantsOf(r.sb).isNotEmpty) continue;
         for (final raw in _rawByForm[alt] ?? const <String>[]) {
           if (seen.add(raw)) out.add(raw);
         }
@@ -352,7 +377,9 @@ class LexicalWords {
       if (_index.words[i].start != _index.words[i].end) after.add(i);
     }
     final ids = [...before.reversed, wi, ...after];
-    return _index.words[wi].start == _index.words[wi].end ? ids.where((i) => i != wi).toList() : ids;
+    return _index.words[wi].start == _index.words[wi].end
+        ? ids.where((i) => i != wi).toList()
+        : ids;
   }
 
   bool _explainsSeam(int wi, String heard, {bool fragments = false}) {
@@ -378,7 +405,8 @@ class LexicalWords {
         }
         return false;
       }
-      return _same(n, f) || (n.length < f.length && _same(n, f.substring(0, n.length)));
+      return _same(n, f) ||
+          (n.length < f.length && _same(n, f.substring(0, n.length)));
     }
 
     for (final list in lists) {
@@ -417,21 +445,26 @@ class LexicalWords {
     return null;
   }
 
-  bool fragmentOfSeam(int wi, String heard) => _explainsSeam(wi, heard, fragments: true);
+  bool fragmentOfSeam(int wi, String heard) =>
+      _explainsSeam(wi, heard, fragments: true);
 
   bool alternative(int wi, String heard, {String? before, String? after}) {
     final normalized = _form(heard);
     final key = (before != null || after != null)
-        ? _contextKey(before == null ? null : _boundary(before, true), after == null ? null : _boundary(after, false))
+        ? _contextKey(before == null ? null : _boundary(before, true),
+            after == null ? null : _boundary(after, false))
         : null;
-    final known = _isolated.contains(normalized) || (key != null && (_connected[normalized]?.contains(key) ?? false));
+    final known = _isolated.contains(normalized) ||
+        (key != null && (_connected[normalized]?.contains(key) ?? false));
     return known &&
         !matches(wi, heard) &&
         _forms[wi].isNotEmpty &&
-        _forms[wi].every((expected) => hardConsonantEdits(expected, normalized) >= 2);
+        _forms[wi]
+            .every((expected) => hardConsonantEdits(expected, normalized) >= 2);
   }
 }
 
 final Expando<LexicalWords> _lexCache = Expando<LexicalWords>('lexicalWords');
 
-LexicalWords lexicalWords(ReferenceIndex index) => _lexCache[index] ??= LexicalWords(index);
+LexicalWords lexicalWords(ReferenceIndex index) =>
+    _lexCache[index] ??= LexicalWords(index);

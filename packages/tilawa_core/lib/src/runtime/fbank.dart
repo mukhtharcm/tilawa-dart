@@ -19,7 +19,9 @@ double _mel(double hz) => 1127.0 * math.log(1.0 + hz / 700.0);
 final Float64List _povey = () {
   final out = Float64List(_win);
   for (var i = 0; i < _win; i++) {
-    out[i] = math.pow(0.5 - 0.5 * math.cos((2.0 * math.pi * i) / (_win - 1)), 0.85).toDouble();
+    out[i] = math
+        .pow(0.5 - 0.5 * math.cos((2.0 * math.pi * i) / (_win - 1)), 0.85)
+        .toDouble();
   }
   return out;
 }();
@@ -48,11 +50,13 @@ List<_MelFilter> _makeMelBank(double highFrequency) {
         weights.add(v);
       }
     }
-    return _MelFilter(bins.isEmpty ? 0 : bins.first, Float64List.fromList(weights));
+    return _MelFilter(
+        bins.isEmpty ? 0 : bins.first, Float64List.fromList(weights));
   });
 }
 
-final List<_MelFilter> _defaultMelBank = _makeMelBank(tilawaSampleRate / 2.0 - 400.0);
+final List<_MelFilter> _defaultMelBank =
+    _makeMelBank(tilawaSampleRate / 2.0 - 400.0);
 
 final Float64List _cosTable = () {
   final out = Float64List(_nfft ~/ 2);
@@ -167,7 +171,8 @@ class Fbank {
   final Float64List _im = Float64List(_nfft);
 
   Fbank({double? highFrequency}) {
-    final bank = highFrequency == null ? _defaultMelBank : _makeMelBank(highFrequency);
+    final bank =
+        highFrequency == null ? _defaultMelBank : _makeMelBank(highFrequency);
     _starts = Int32List(bank.length);
     _ends = Int32List(bank.length);
     var totalWeights = 0;

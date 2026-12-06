@@ -52,7 +52,10 @@ double rowEntropy(List<double> row) {
       phonemes.add(p);
     }
   }
-  return (evidence: evidence.copyWith(phonemes: phonemes), boundaries: boundaries);
+  return (
+    evidence: evidence.copyWith(phonemes: phonemes),
+    boundaries: boundaries
+  );
 }
 
 class FrameStats {
@@ -90,11 +93,13 @@ class HeadFrames {
   bool get hasConf => _seenConf;
   bool get hasSnr => _seenSnr;
   bool get hasTiming => _seenTiming;
-  bool get hasAny => _seenInter1 || _seenConf || _seenSnr || _seenTiming || _seenGem;
+  bool get hasAny =>
+      _seenInter1 || _seenConf || _seenSnr || _seenTiming || _seenGem;
 
   void append(MultiHeadPosteriors h) {
     if (_vocab != 0 && h.vocab != _vocab) {
-      throw EvidenceError('Head vocab changed from $_vocab to ${h.vocab} within a session');
+      throw EvidenceError(
+          'Head vocab changed from $_vocab to ${h.vocab} within a session');
     }
     _vocab = h.vocab;
     final v = h.vocab;
@@ -115,7 +120,8 @@ class HeadFrames {
         for (var i = 0; i < v; i++) {
           row[i] = h.inter1![t * v + i];
         }
-        _inter1[f] = boundaryId == null ? row : mergeBoundaryIntoBlank(row, boundaryId!);
+        _inter1[f] =
+            boundaryId == null ? row : mergeBoundaryIntoBlank(row, boundaryId!);
       }
       if (h.snr != null && t < h.snr!.length) {
         _snr[f] = h.snr![t];
@@ -129,7 +135,8 @@ class HeadFrames {
       final f = a.startFrame + t;
       if (a.conf != null && t < a.conf!.length) _conf[f] = a.conf![t];
       if (a.gem != null && t < a.gem!.length) _gem[f] = a.gem![t];
-      if (a.boundary != null && t < a.boundary!.length) _boundary[f] = a.boundary![t];
+      if (a.boundary != null && t < a.boundary!.length)
+        _boundary[f] = a.boundary![t];
       if (a.timing != null && a.timing!.length >= (t + 1) * v) {
         final row = Float64List(v);
         for (var i = 0; i < v; i++) {

@@ -43,10 +43,13 @@ class SwapTailAccusation extends SwapTailSpan {
       wrong.obsTo > added.obsFrom) {
     return null;
   }
-  if (visits.any((v) => v.obsFrom < added.obsFrom && v.obsTo > wrong.obsTo)) return null;
+  if (visits.any((v) => v.obsFrom < added.obsFrom && v.obsTo > wrong.obsTo))
+    return null;
   for (var k = wrong.obsTo - 1; k < added.obsFrom; k++) {
     if (labelledPause(k)) return null;
   }
   final obs = heard(wrong.obsFrom, added.obsTo);
-  return spellsWord(wrong.word, obs) == null ? null : (obsFrom: wrong.obsFrom, obsTo: added.obsTo, observed: obs);
+  return spellsWord(wrong.word, obs) == null
+      ? null
+      : (obsFrom: wrong.obsFrom, obsTo: added.obsTo, observed: obs);
 }

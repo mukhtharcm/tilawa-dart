@@ -71,7 +71,9 @@ class Hypotheses {
     for (final c in top) {
       Hypothesis? match;
       for (final x in _list) {
-        if (!seen.contains(x) && x.firstWord <= c.lastWord && c.firstWord <= x.lastWord) {
+        if (!seen.contains(x) &&
+            x.firstWord <= c.lastWord &&
+            c.firstWord <= x.lastWord) {
           match = x;
           break;
         }
@@ -111,7 +113,9 @@ class Hypotheses {
     if (_list.isEmpty || _list.first.missed > 0) return (resolved: false);
     final leader = _list.first;
     final runner = _list.length > 1 ? _list[1] : null;
-    final lead = runner != null && runner.missed == 0 ? runner.score - leader.score : double.infinity;
+    final lead = runner != null && runner.missed == 0
+        ? runner.score - leader.score
+        : double.infinity;
 
     for (final h in _list) {
       if (!identical(h, leader)) {

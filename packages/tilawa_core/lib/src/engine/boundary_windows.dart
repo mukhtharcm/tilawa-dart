@@ -4,11 +4,18 @@ import 'dart:math' as math;
 import 'reference.dart';
 
 List<String> legalForms(ReferenceIndex index, int wi) {
-  final own = index.phonemes.substring(index.words[wi].start, index.words[wi].end);
+  final own =
+      index.phonemes.substring(index.words[wi].start, index.words[wi].end);
   if (index.boundary == null) return [own];
-  final wasl = index.waslForms != null && wi < index.waslForms!.length ? index.waslForms![wi] : null;
-  final waqf = index.waqfForms != null && wi < index.waqfForms!.length ? index.waqfForms![wi] : const <String>[];
-  final wf = index.wordForms != null && wi < index.wordForms!.length ? index.wordForms![wi] : const <String>[];
+  final wasl = index.waslForms != null && wi < index.waslForms!.length
+      ? index.waslForms![wi]
+      : null;
+  final waqf = index.waqfForms != null && wi < index.waqfForms!.length
+      ? index.waqfForms![wi]
+      : const <String>[];
+  final wf = index.wordForms != null && wi < index.wordForms!.length
+      ? index.wordForms![wi]
+      : const <String>[];
   return <String>{own, ...waqf, if (wasl != null) wasl, ...wf}.toList();
 }
 
@@ -18,7 +25,10 @@ List<String> legalReadings(
   Set<int> vary, {
   int cap = 12,
 }) {
-  final base = [for (final wi in ws) index.phonemes.substring(index.words[wi].start, index.words[wi].end)];
+  final base = [
+    for (final wi in ws)
+      index.phonemes.substring(index.words[wi].start, index.words[wi].end)
+  ];
   final out = <String>{base.join()};
   for (var i = 0; i < ws.length; i++) {
     final wi = ws[i];

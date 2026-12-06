@@ -7,7 +7,8 @@ import 'package:test/test.dart';
 import 'package:tilawa_core/tilawa_core.dart';
 
 void main() {
-  test('Fbank & SnrEstimator match @tilawa/core 2.1.0 Node oracle within 1e-5', () {
+  test('Fbank & SnrEstimator match @tilawa/core 2.1.0 Node oracle within 1e-5',
+      () {
     final samples = Float32List(3200);
     for (var i = 0; i < samples.length; i++) {
       samples[i] = 0.25 * math.sin(2.0 * math.pi * 440.0 * i / 16000.0) +
@@ -40,19 +41,27 @@ void main() {
     expect(snrs.take(5).every((v) => v == 0.0), isTrue);
   });
 
-  test('Tracker v2 loads ref-v3.json and locks on Ya-Sin 36:2-5 with | word boundaries', () {
+  test(
+      'Tracker v2 loads ref-v3.json and locks on Ya-Sin 36:2-5 with | word boundaries',
+      () {
     final refPath = Platform.environment['TILAWA_REF_V3'];
     final phrasesPath = Platform.environment['TILAWA_PHRASES'];
-    if (refPath == null || phrasesPath == null || !File(refPath).existsSync() || !File(phrasesPath).existsSync()) {
-      markTestSkipped('Set TILAWA_REF_V3 and TILAWA_PHRASES to run reference-asset smoke tests');
+    if (refPath == null ||
+        phrasesPath == null ||
+        !File(refPath).existsSync() ||
+        !File(phrasesPath).existsSync()) {
+      markTestSkipped(
+          'Set TILAWA_REF_V3 and TILAWA_PHRASES to run reference-asset smoke tests');
       return;
     }
     final refFile = File(refPath);
     final phrasesFile = File(phrasesPath);
 
-    final asset = jsonDecode(refFile.readAsStringSync()) as Map<String, dynamic>;
+    final asset =
+        jsonDecode(refFile.readAsStringSync()) as Map<String, dynamic>;
     final index = loadReferenceIndex(asset);
-    final phrases = parsePhrases(jsonDecode(phrasesFile.readAsStringSync()) as Map<String, dynamic>);
+    final phrases = parsePhrases(
+        jsonDecode(phrasesFile.readAsStringSync()) as Map<String, dynamic>);
     expect(index.inventoryId, 'tilawa-atomic-v3');
     expect(index.boundary, '|');
     expect(index.words.length, greaterThan(77000));
@@ -69,15 +78,19 @@ void main() {
       frame += 2;
     }
 
-    final tracker = Tracker(index, TrackerOptions(mode: 'free', acquireMs: 1000, phrases: phrases));
+    final tracker = Tracker(
+        index, TrackerOptions(mode: 'free', acquireMs: 1000, phrases: phrases));
     final events = <PositionEvent>[];
     for (var f = 0; f <= frame; f++) {
       final cell = phs.where((p) => p.start == f).toList();
-      events.addAll(tracker.push(PhonemeEvidence('tilawa-atomic-v3', 40, cell, decodedTo: f + 1)));
+      events.addAll(tracker.push(
+          PhonemeEvidence('tilawa-atomic-v3', 40, cell, decodedTo: f + 1)));
     }
     events.addAll(tracker.end());
 
-    final locks = events.where((e) => e.state == 'locked' && e.observed.isNotEmpty).toList();
+    final locks = events
+        .where((e) => e.state == 'locked' && e.observed.isNotEmpty)
+        .toList();
     expect(locks, isNotEmpty);
     expect(locks.first.observed.first.word.surah, 36);
     expect(locks.last.observed.first.word.surah, 36);

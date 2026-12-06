@@ -14,6 +14,7 @@ import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 import 'package:tilawa_core/tilawa_core.dart';
 
 export 'package:tilawa_core/tilawa_core.dart';
+export 'src/tilawa_worker.dart';
 
 class _FlutterOrtTensorHandle implements OrtTensorHandle {
   final OrtValue _value;
@@ -106,25 +107,32 @@ class FlutterOrtSessionBackend implements OrtSessionBackend {
   }
 
   @override
-  Future<OrtTensorHandle> createFloat32Tensor(Float32List data, List<int> shape) async {
+  Future<OrtTensorHandle> createFloat32Tensor(
+      Float32List data, List<int> shape) async {
     final val = await OrtValue.fromList(data, shape);
-    return _FlutterOrtTensorHandle(val, OrtTensorDType.float32, List<int>.unmodifiable(shape));
+    return _FlutterOrtTensorHandle(
+        val, OrtTensorDType.float32, List<int>.unmodifiable(shape));
   }
 
   @override
-  Future<OrtTensorHandle> createInt64Tensor(Int64List data, List<int> shape) async {
+  Future<OrtTensorHandle> createInt64Tensor(
+      Int64List data, List<int> shape) async {
     final val = await OrtValue.fromList(data, shape);
-    return _FlutterOrtTensorHandle(val, OrtTensorDType.int64, List<int>.unmodifiable(shape));
+    return _FlutterOrtTensorHandle(
+        val, OrtTensorDType.int64, List<int>.unmodifiable(shape));
   }
 
   @override
-  Future<Map<String, OrtTensorHandle>> run(Map<String, OrtTensorHandle> feeds) async {
-    if (_disposed) throw StateError('FlutterOrtSessionBackend already disposed');
+  Future<Map<String, OrtTensorHandle>> run(
+      Map<String, OrtTensorHandle> feeds) async {
+    if (_disposed)
+      throw StateError('FlutterOrtSessionBackend already disposed');
     final nativeFeeds = <String, OrtValue>{};
     for (final entry in feeds.entries) {
       final h = entry.value;
       if (h is! _FlutterOrtTensorHandle) {
-        throw ArgumentError('Feed "${entry.key}" is not a FlutterOrtSessionBackend handle');
+        throw ArgumentError(
+            'Feed "${entry.key}" is not a FlutterOrtSessionBackend handle');
       }
       nativeFeeds[entry.key] = h._value;
     }
@@ -132,8 +140,11 @@ class FlutterOrtSessionBackend implements OrtSessionBackend {
     final result = <String, OrtTensorHandle>{};
     for (final entry in rawOutputs.entries) {
       final v = entry.value;
-      final dtype = v.dataType == OrtDataType.int64 ? OrtTensorDType.int64 : OrtTensorDType.float32;
-      result[entry.key] = _FlutterOrtTensorHandle(v, dtype, List<int>.unmodifiable(v.shape));
+      final dtype = v.dataType == OrtDataType.int64
+          ? OrtTensorDType.int64
+          : OrtTensorDType.float32;
+      result[entry.key] =
+          _FlutterOrtTensorHandle(v, dtype, List<int>.unmodifiable(v.shape));
     }
     return result;
   }

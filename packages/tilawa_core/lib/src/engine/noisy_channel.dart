@@ -22,7 +22,8 @@ class ChannelCounts {
   factory ChannelCounts.fromJson(Map<String, dynamic> j) => ChannelCounts(
         phones: (j['phones'] as List).cast<String>(),
         sub: [
-          for (final row in j['sub'] as List) [for (final v in row as List) (v as num).toInt()],
+          for (final row in j['sub'] as List)
+            [for (final v in row as List) (v as num).toInt()],
         ],
         del: [for (final v in j['del'] as List) (v as num).toInt()],
         ins: [for (final v in j['ins'] as List) (v as num).toInt()],
@@ -66,7 +67,8 @@ Channel channelFromCounts(ChannelCounts c) {
     final z = total + _alpha * (n + 1);
     final row = Float64List(n);
     for (var h = 0; h < n; h++) {
-      row[h] = math.log(((h < rowCounts.length ? rowCounts[h] : 0) + _alpha) / z);
+      row[h] =
+          math.log(((h < rowCounts.length ? rowCounts[h] : 0) + _alpha) / z);
     }
     logDel[w] = math.log(((w < c.del.length ? c.del[w] : 0) + _alpha) / z);
     logSub.add(row);

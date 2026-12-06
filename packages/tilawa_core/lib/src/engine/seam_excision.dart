@@ -6,7 +6,8 @@ import 'ctc.dart';
 
 final RegExp _surplusNasalRe = RegExp(r'([^ۦۥں۾ڇؙۜ])ں+');
 
-String surplusNasal(String raw) => raw.replaceAllMapped(_surplusNasalRe, (m) => '${m[1]}ن');
+String surplusNasal(String raw) =>
+    raw.replaceAllMapped(_surplusNasalRe, (m) => '${m[1]}ن');
 
 List<double>? excisedNeighbourMargins(
   PosteriorFrames frames,
@@ -40,7 +41,9 @@ List<double>? excisedNeighbourMargins(
       paths = next;
     }
     for (final path in paths) {
-      final h = hypothesis([for (final p in path) [p]], idOf);
+      final h = hypothesis([
+        for (final p in path) [p]
+      ], idOf);
       final v = frames.nll(h.ids, from, to, repeats: h.repeats, cut: cut);
       nll = math.min(nll, v);
     }

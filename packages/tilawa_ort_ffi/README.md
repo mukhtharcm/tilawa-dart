@@ -1,8 +1,12 @@
 # tilawa_ort_ffi
 
+[![pub package](https://img.shields.io/pub/v/tilawa_ort_ffi.svg)](https://pub.dev/packages/tilawa_ort_ffi)
+[![CI](https://github.com/mukhtharcm/tilawa-dart/actions/workflows/ci.yml/badge.svg)](https://github.com/mukhtharcm/tilawa-dart/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Pure-Dart `dart:ffi` ONNX Runtime C API (`OrtApi` vtable) backend for [`tilawa_core`](https://pub.dev/packages/tilawa_core).
 
-Runs synchronously inside standalone `dart test`, CLI tools, desktop apps, and Dart backend servers with **zero Flutter dependency**.
+Runs synchronously inside standalone `dart test`, CLI tools, desktop apps, and Dart backend servers (e.g. server-side recitation validation) with **zero Flutter dependency**.
 
 > **Building a Flutter app?** Use [`tilawa_flutter`](https://pub.dev/packages/tilawa_flutter) (`flutter pub add tilawa_flutter`) instead, which bundles native ONNX Runtime binaries via `flutter_onnxruntime`.
 
@@ -30,4 +34,4 @@ final engine = TilawaEngine(
 );
 ```
 
-See [`example/example.dart`](example/example.dart) for a complete CLI snippet.
+See [`example/example.dart`](example/example.dart) for a complete CLI WAV-decoding example.

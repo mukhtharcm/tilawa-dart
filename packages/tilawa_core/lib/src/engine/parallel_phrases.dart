@@ -6,7 +6,9 @@ const double phrasePeak = 0.1;
 const int _phraseLen = 4;
 
 final Set<String> _marks = {
-  for (var i = 0; i < '\u064e\u064f\u0650\u06ea\u06e6\u06e5\u0627\u0640\u06dc\u0619'.length; i++)
+  for (var i = 0;
+      i < '\u064e\u064f\u0650\u06ea\u06e6\u06e5\u0627\u0640\u06dc\u0619'.length;
+      i++)
     '\u064e\u064f\u0650\u06ea\u06e6\u06e5\u0627\u0640\u06dc\u0619'[i],
 };
 
@@ -14,8 +16,9 @@ final RegExp _diacritics = RegExp(r'[\u0640\u064b-\u065f\u0670\u06d6-\u06ed]');
 final RegExp _alefFold = RegExp(r'[ٱأإآى]');
 
 /// Letter skeleton of a mushaf word: diacritics stripped, alef and alif maqsura folded.
-String letterSkeleton(String word) =>
-    word.replaceAll(_diacritics, '').replaceAllMapped(_alefFold, (m) => m[0] == 'ى' ? 'ي' : 'ا');
+String letterSkeleton(String word) => word
+    .replaceAll(_diacritics, '')
+    .replaceAllMapped(_alefFold, (m) => m[0] == 'ى' ? 'ي' : 'ا');
 
 String _consonants(String phonemes) {
   final sb = StringBuffer();
@@ -42,7 +45,8 @@ class ParallelPath {
   });
 }
 
-final Expando<Map<int, List<ParallelPath>>> _cache = Expando<Map<int, List<ParallelPath>>>('parallelPaths');
+final Expando<Map<int, List<ParallelPath>>> _cache =
+    Expando<Map<int, List<ParallelPath>>>('parallelPaths');
 
 Map<int, List<ParallelPath>> parallelPaths(ReferenceIndex index) {
   final hit = _cache[index];
@@ -55,7 +59,9 @@ Map<int, List<ParallelPath>> parallelPaths(ReferenceIndex index) {
   }
 
   final skel = [for (final t in text) letterSkeleton(t)];
-  final phone = [for (final w in index.words) index.phonemes.substring(w.start, w.end)];
+  final phone = [
+    for (final w in index.words) index.phonemes.substring(w.start, w.end)
+  ];
   final groups = <String, List<int>>{};
 
   for (var i = 0; i + _phraseLen <= index.words.length; i++) {
@@ -94,9 +100,15 @@ Map<int, List<ParallelPath>> parallelPaths(ReferenceIndex index) {
           if (_consonants(altWord) == mine || altWord == phone[s + j]) continue;
           final id = '$s\x00$j\x00$altWord';
           if (!seen.add(id)) continue;
-          final alt =
-              phone.sublist(s, s + j).join() + altWord + phone.sublist(s + j + 1, s + _phraseLen).join();
-          final path = ParallelPath(start: s, word: s + j, written: written, alt: alt, altWord: altWord);
+          final alt = phone.sublist(s, s + j).join() +
+              altWord +
+              phone.sublist(s + j + 1, s + _phraseLen).join();
+          final path = ParallelPath(
+              start: s,
+              word: s + j,
+              written: written,
+              alt: alt,
+              altWord: altWord);
           (map[path.word] ??= <ParallelPath>[]).add(path);
         }
       }

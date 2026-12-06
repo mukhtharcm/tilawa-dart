@@ -39,8 +39,10 @@ class TilawaModelStore {
 
   TilawaModelStore(this.root, {this.httpClientFactory});
 
-  Directory _dir(ModelTierSpec spec) => Directory('${root.path}/tilawa/${spec.cacheKey}');
-  File _modelFile(ModelTierSpec spec) => File('${_dir(spec).path}/${spec.manifest.file}');
+  Directory _dir(ModelTierSpec spec) =>
+      Directory('${root.path}/tilawa/${spec.cacheKey}');
+  File _modelFile(ModelTierSpec spec) =>
+      File('${_dir(spec).path}/${spec.manifest.file}');
   File _markerFile(ModelTierSpec spec) => File('${_dir(spec).path}/ready.json');
 
   /// Returns the verified local model file if already cached, else `null`.
@@ -50,7 +52,8 @@ class TilawaModelStore {
     if (!marker.existsSync() || !model.existsSync()) return null;
     try {
       final j = jsonDecode(marker.readAsStringSync()) as Map<String, dynamic>;
-      if (j['sha256'] != spec.sha256 || model.lengthSync() != spec.bytes) return null;
+      if (j['sha256'] != spec.sha256 || model.lengthSync() != spec.bytes)
+        return null;
     } catch (_) {
       return null;
     }
@@ -127,7 +130,9 @@ class TilawaModelStore {
       }
     }
 
-    if (lastError != null || !part.existsSync() || part.lengthSync() != spec.bytes) {
+    if (lastError != null ||
+        !part.existsSync() ||
+        part.lengthSync() != spec.bytes) {
       throw StateError(
         'Failed to download ${spec.cacheKey} from all ${mirrors.length} mirrors: $lastError',
       );
@@ -192,14 +197,18 @@ class TilawaModelStore {
       }
       final res = await req.close();
 
-      if (res.statusCode != HttpStatus.ok && res.statusCode != HttpStatus.partialContent) {
+      if (res.statusCode != HttpStatus.ok &&
+          res.statusCode != HttpStatus.partialContent) {
         await res.drain<void>();
-        throw HttpException('HTTP ${res.statusCode} fetching $url', uri: Uri.parse(url));
+        throw HttpException('HTTP ${res.statusCode} fetching $url',
+            uri: Uri.parse(url));
       }
 
-      final resuming = res.statusCode == HttpStatus.partialContent && existingLen > 0;
+      final resuming =
+          res.statusCode == HttpStatus.partialContent && existingLen > 0;
       var received = resuming ? existingLen : 0;
-      final sink = part.openWrite(mode: resuming ? FileMode.append : FileMode.write);
+      final sink =
+          part.openWrite(mode: resuming ? FileMode.append : FileMode.write);
       try {
         onProgress?.call(ModelSetupProgress(
           ModelSetupPhase.downloading,

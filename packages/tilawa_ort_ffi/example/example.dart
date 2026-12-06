@@ -10,12 +10,14 @@ import 'package:tilawa_ort_ffi/tilawa_ort_ffi.dart';
 /// `ORT_LIB_PATH=/path/to/libonnxruntime.so dart run example/example.dart model.onnx ref-v3.json.gz audio.wav`
 Future<void> main(List<String> args) async {
   if (args.length < 3) {
-    stderr.writeln('Usage: dart run example/example.dart <model.onnx> <ref-v3.json.gz> <audio.wav>');
+    stderr.writeln(
+        'Usage: dart run example/example.dart <model.onnx> <ref-v3.json.gz> <audio.wav>');
     exit(64);
   }
 
   final refBytes = File(args[1]).readAsBytesSync();
-  final refJson = jsonDecode(utf8.decode(gzip.decode(refBytes))) as Map<String, dynamic>;
+  final refJson =
+      jsonDecode(utf8.decode(gzip.decode(refBytes))) as Map<String, dynamic>;
   final reference = loadReferenceIndex(refJson);
 
   final backend = FfiOrtSessionBackend.loadFile(args[0], threads: 2);
@@ -27,7 +29,9 @@ Future<void> main(List<String> args) async {
 
   final session = engine.startFreeRecitation();
   session.events.listen((event) {
-    if (event is PositionEvent && event.state == 'locked' && event.observed.isNotEmpty) {
+    if (event is PositionEvent &&
+        event.state == 'locked' &&
+        event.observed.isNotEmpty) {
       final w = event.observed.first.word;
       stdout.writeln('Locked: ${w.surah}:${w.ayah}:${w.word}');
     }

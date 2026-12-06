@@ -131,7 +131,8 @@ class LocalSearch {
     _wordStarts = {for (final w in _index.words) w.start};
     _surahFirst = {
       for (var i = 1; i < _index.words.length; i++)
-        if (_index.words[i].surah != _index.words[i - 1].surah && _index.words[i].surah != 9)
+        if (_index.words[i].surah != _index.words[i - 1].surah &&
+            _index.words[i].surah != 9)
           _index.words[i].start,
     };
 
@@ -145,8 +146,10 @@ class LocalSearch {
 
   int _surahOf(int offset) => _index.words[_index.wordAt(offset)].surah;
   int _entry(int offset) => _surahFirst.contains(offset) ? _surahEntry : 0;
-  int _crossing(int offset) => _surahOf(offset) == _surahOf(math.max(0, _best - 1)) ? 0 : _surahEntry;
-  int _ayahOf(int offset) => _ayahOfWord[_index.wordAt(math.max(0, offset - 1))];
+  int _crossing(int offset) =>
+      _surahOf(offset) == _surahOf(math.max(0, _best - 1)) ? 0 : _surahEntry;
+  int _ayahOf(int offset) =>
+      _ayahOfWord[_index.wordAt(math.max(0, offset - 1))];
 
   void _recentre(int offset) {
     final a = _ayahOf(offset);
@@ -186,9 +189,10 @@ class LocalSearch {
   void step(String p) {
     final n = _cost.length;
     final base = _cost[_best - _lo];
-    final jumpsTo = _passage != null && _best >= _passage.from && _best <= _passage.to
-        ? _passage.to
-        : 1 << 30;
+    final jumpsTo =
+        _passage != null && _best >= _passage.from && _best <= _passage.to
+            ? _passage.to
+            : 1 << 30;
     final c = Float64List(n);
     final o = Int32List(n);
     final e = Int32List(n);
@@ -276,7 +280,8 @@ class LocalSearch {
     for (var i = 0; i < n; i++) {
       if (k == -1 ||
           c[i] < c[k] ||
-          (c[i] == c[k] && (_lo + i - _best - 1).abs() < (_lo + k - _best - 1).abs())) {
+          (c[i] == c[k] &&
+              (_lo + i - _best - 1).abs() < (_lo + k - _best - 1).abs())) {
         k = i;
       }
     }
@@ -299,7 +304,8 @@ class LocalSearch {
   LocalPosition position() {
     final i = _best - _lo;
     final sum = _recent.fold<double>(0.0, (a, b) => a + b);
-    final recentCost = _recent.isNotEmpty ? sum / unitCost / _recent.length : 0.0;
+    final recentCost =
+        _recent.isNotEmpty ? sum / unitCost / _recent.length : 0.0;
     return LocalPosition(
       offset: _best,
       origin: _origin[i],
