@@ -26,12 +26,14 @@ void main() {
       surah: 36,
       ayah: 2,
       word: 2,
-      expected: 'الْحَكِيمِ',
-      observed: 'الْكَرِيمِ',
+      expected: 'aلْحaكIمi',
+      expectedWord: 'الْحَكِيمِ',
+      observed: 'aلْكaرIمi',
       confidence: 0.88,
     );
     expect(mistake.isConfirmed, isTrue);
     expect(mistake.isResolved, isFalse);
+    expect(mistake.expectedWord, 'الْحَكِيمِ');
 
     // Verify tilawa_core re-export is available through tilawa_flutter.
     expect(TilawaModelRegistry.v2LiteManifest.frameMs, greaterThan(0));

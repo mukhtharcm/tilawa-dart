@@ -1,3 +1,7 @@
+## 0.1.3
+
+* Added `CheckerEvent.expectedWord` exposing the human-readable Uthmani Arabic word(s) from `ref-v3.json` alongside raw phonemes in `expected` (preserving 100% golden JSON parity).
+
 ## 0.1.2
 
 * Added `analysis_options.yaml` (`package:lints/recommended.yaml`) and resolved all static analysis lints.

@@ -78,7 +78,14 @@ final class TilawaMistakeUpdate extends TilawaWorkerEvent {
   final int surah;
   final int ayah;
   final int word;
+
+  /// Raw Tilawa phoneme sequence expected at this word (for display, use [expectedWord]).
   final String? expected;
+
+  /// Human-readable Uthmani Arabic word(s) expected at this location (from `ref-v3.json`).
+  final String? expectedWord;
+
+  /// Raw Tilawa phoneme sequence observed from the reciter, if available.
   final String? observed;
   final double confidence;
 
@@ -92,6 +99,7 @@ final class TilawaMistakeUpdate extends TilawaWorkerEvent {
     required this.ayah,
     required this.word,
     this.expected,
+    this.expectedWord,
     this.observed,
     required this.confidence,
   }) : super(sessionId);
@@ -318,6 +326,7 @@ class TilawaWorker {
           ayah: m['ayah'] as int? ?? 0,
           word: m['word'] as int? ?? 0,
           expected: m['expected'] as String?,
+          expectedWord: m['expectedWord'] as String?,
           observed: m['observed'] as String?,
           confidence: (m['confidence'] as num?)?.toDouble() ?? 0,
         ));
@@ -506,6 +515,7 @@ class _IsolateHost {
         'ayah': e.location.ayah,
         'word': e.location.word,
         if (e.expected != null) 'expected': e.expected,
+        if (e.expectedWord != null) 'expectedWord': e.expectedWord,
         if (e.observed != null) 'observed': e.observed,
         'confidence': e.confidence,
       });

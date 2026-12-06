@@ -247,8 +247,8 @@ class _ReciteDemoPageState extends State<ReciteDemoPage> {
                       ),
                       title: Text(
                           '${m.errorClass} @ ${m.surah}:${m.ayah}:${m.word}'),
-                      subtitle: m.expected != null
-                          ? Text('Expected: ${m.expected}')
+                      subtitle: m.expectedWord != null
+                          ? Text('Expected: ${m.expectedWord}')
                           : null,
                     );
                   },

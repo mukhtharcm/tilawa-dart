@@ -230,7 +230,16 @@ class CheckerEvent extends EngineEvent {
   final CheckerState state;
   final ErrorClass errorClass;
   final WordRef location;
+
+  /// Raw Tilawa phoneme sequence expected at [location] (matching `@tilawa/core`).
+  ///
+  /// For human-readable Arabic display in UI, use [expectedWord] instead.
   final String? expected;
+
+  /// Human-readable Uthmani Arabic word(s) at [location], when available from `ref-v3.json`.
+  final String? expectedWord;
+
+  /// Raw Tilawa phoneme sequence observed from the reciter, if available.
   String? observed;
   final double confidence;
   final int? occurrence;
@@ -243,6 +252,7 @@ class CheckerEvent extends EngineEvent {
     required this.errorClass,
     required this.location,
     this.expected,
+    this.expectedWord,
     this.observed,
     required this.confidence,
     this.occurrence,

@@ -821,6 +821,17 @@ class Checker {
   CheckerEvent _event(_Open o, CheckerState state, [double? confidence]) {
     final issue = o.issue;
     final conf = confidence ?? _clarity(issue);
+    final wt = _index.wordText;
+    String? expectedWord;
+    if (wt != null &&
+        issue.word >= 0 &&
+        issue.last >= issue.word &&
+        issue.last < wt.length) {
+      final joined = wt.sublist(issue.word, issue.last + 1).join(' ').trim();
+      if (joined.isNotEmpty) {
+        expectedWord = joined;
+      }
+    }
     final e = CheckerEvent(
       id: o.id,
       timeMs: _nowMs,
@@ -829,6 +840,7 @@ class Checker {
       location: _toRef(issue.word),
       expected:
           _ref.substring(_words[issue.word].start, _words[issue.last].end),
+      expectedWord: expectedWord,
       observed: issue.heardUnion != null
           ? issue.heardUnion!.observed
           : issue.observed,

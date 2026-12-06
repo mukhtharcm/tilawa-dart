@@ -1,3 +1,7 @@
+## 0.2.2
+
+* Added `TilawaMistakeUpdate.expectedWord` (human-readable Uthmani Arabic word(s) from `ref-v3.json`) and updated `example/lib/main.dart` to display Arabic words instead of raw phoneme tokens.
+
 ## 0.2.1
 
 * Added `analysis_options.yaml` (`package:flutter_lints/flutter.yaml`) and resolved all static analysis lints.
