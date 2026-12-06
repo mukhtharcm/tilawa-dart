@@ -717,8 +717,12 @@ class Checker {
       }
     }
     if (b - a < minGapFrames(_frameMs)) return false;
-    if (fr == null || fr.startFrame < 0 || a < fr.startFrame || b > fr.endFrame)
+    if (fr == null ||
+        fr.startFrame < 0 ||
+        a < fr.startFrame ||
+        b > fr.endFrame) {
       return true;
+    }
     final owns = math.log(0.5);
     for (var f = a; f < b; f++) {
       if (fr.row(f)[0] < owns) return false;
@@ -746,7 +750,9 @@ class Checker {
       if (cons < _words[wi].start ||
           consObs == null ||
           hamzaObs == null ||
-          hamzaObs <= consObs) continue;
+          hamzaObs <= consObs) {
+        continue;
+      }
       final span = _obs[hamzaObs].start - _obs[consObs].start;
       if (span <= 0) continue;
       var pause = false;
@@ -756,11 +762,13 @@ class Checker {
       var matched = false;
       if (!pause) {
         for (final s in aligned) {
-          if (s.op != _StepKind.diag || s.obs <= consObs || s.obs >= hamzaObs)
+          if (s.op != _StepKind.diag || s.obs <= consObs || s.obs >= hamzaObs) {
             continue;
+          }
           if (s.ref < _words[wi].start || s.ref >= _words[wi].end) continue;
-          if (_ref[s.ref] == _obs[s.obs].p && isMaddLetter(_ref[s.ref]))
+          if (_ref[s.ref] == _obs[s.obs].p && isMaddLetter(_ref[s.ref])) {
             matched = true;
+          }
         }
       }
       out.add(_MaddHit(
@@ -920,7 +928,9 @@ class Checker {
     final fr = _frames;
     if (fr == null ||
         fr.startFrame < 0 ||
-        (issue.cls == 'skipped_passage' && !_verifySkips)) return null;
+        (issue.cls == 'skipped_passage' && !_verifySkips)) {
+      return null;
+    }
 
     List<int> heardAt(int wi) => [
           for (final s in _steps)
@@ -963,8 +973,9 @@ class Checker {
       final need = margin ?? _supportNeed(issue);
       final expectedNll = fr.nll(ids(word), a0, b0);
       final observedNll = fr.nll(ids(issue.observed ?? ''), a0, b0);
-      if (requireFinite && (!expectedNll.isFinite || !observedNll.isFinite))
+      if (requireFinite && (!expectedNll.isFinite || !observedNll.isFinite)) {
         return null;
+      }
       return _clears(issue, [ids(word)], [ids(issue.observed ?? '')], a0, b0,
           expectedNll - observedNll, need);
     }
@@ -981,8 +992,9 @@ class Checker {
       final need = margin ?? _supportNeed(issue);
       final expectedNll = fr.nll(ids(writtenPair), a0, b0);
       final observedNll = fr.nll(ids(issue.pair!), a0, b0);
-      if (requireFinite && (!expectedNll.isFinite || !observedNll.isFinite))
+      if (requireFinite && (!expectedNll.isFinite || !observedNll.isFinite)) {
         return null;
+      }
       return _clears(issue, [ids(writtenPair)], [ids(issue.pair!)], a0, b0,
           expectedNll - observedNll, need);
     }
@@ -1031,8 +1043,9 @@ class Checker {
             : fr.nll(labels, a, b);
     final expectedNll = nll(ids(written), f0, f1);
     final observedNll = nll(ids(decoded), f0, f1);
-    if (requireFinite && (!expectedNll.isFinite || !observedNll.isFinite))
+    if (requireFinite && (!expectedNll.isFinite || !observedNll.isFinite)) {
       return null;
+    }
     if (!_windowsEnabled) {
       return _clears(issue, [ids(written)], [ids(decoded)], f0, f1,
           expectedNll - observedNll, need);
@@ -1078,15 +1091,17 @@ class Checker {
         final v = nll(d, a, b);
         if (v < o) o = v;
       }
-      if (!_clears(issue, writtenForms, decodedForms, a, b, e - o, need))
+      if (!_clears(issue, writtenForms, decodedForms, a, b, e - o, need)) {
         return false;
+      }
     }
     return true;
   }
 
   bool _flankHeld(_Issue issue) {
-    if (!_flankAnchor || _trackerLocked || !_declared || _passage == null)
+    if (!_flankAnchor || _trackerLocked || !_declared || _passage == null) {
       return true;
+    }
     bool anchored(int wi) {
       final need = math.min(_onsetCount, _words[wi].end - _words[wi].start);
       var n = 0;
@@ -1216,8 +1231,9 @@ class Checker {
   IssueDropFit? _insertionFit(_Issue issue, int to) {
     if (issue.word < 0 || issue.word >= _words.length) return null;
     final from = _words[issue.word].start;
-    if (issue.obsTo <= issue.obsFrom || to <= issue.obsTo || from >= _hi)
+    if (issue.obsTo <= issue.obsFrom || to <= issue.obsTo || from >= _hi) {
       return null;
+    }
     final fIdx = math.max(0, math.min(issue.obsFrom, _obs.length));
     final mIdx = math.max(fIdx, math.min(issue.obsTo, _obs.length));
     final tIdx = math.max(mIdx, math.min(to, _obs.length));
@@ -1250,12 +1266,15 @@ class Checker {
       final fit = _continuationFit(o.issue, _words[o.issue.word].end, to);
       final inserted =
           o.issue.cls == 'added_word' ? _insertionFit(o.issue, to) : null;
-      if ((fit?.explains ?? false) || (inserted?.explains ?? false))
+      if ((fit?.explains ?? false) || (inserted?.explains ?? false)) {
         keep.add(o.issue.word);
+      }
     }
     for (final o in _open.values.toList()) {
       if (keep.contains(o.issue.word) ||
-          (skip?.contains(o.issue.word) ?? false)) continue;
+          (skip?.contains(o.issue.word) ?? false)) {
+        continue;
+      }
       _open.remove(o.issue.word);
       _decided.add(o.issue.word);
       out.add(_event(o, 'uncertain'));
@@ -1267,8 +1286,9 @@ class Checker {
     for (final s in _allSpans) {
       final id = spanId(s);
       if (_resolvedSpans.contains(id) || _watching.contains(id)) continue;
-      if (s.starts.any((st) => wi >= st && wi < st + s.length))
+      if (s.starts.any((st) => wi >= st && wi < st + s.length)) {
         _watching.add(id);
+      }
     }
   }
 
@@ -1501,12 +1521,16 @@ class Checker {
     if (!force && wordTo < _ayahLast[right] && _settled <= right) return;
     if (_pendingGap != null &&
         _pendingGap!.left == left &&
-        _pendingGap!.right == right) _pendingGap = null;
+        _pendingGap!.right == right) {
+      _pendingGap = null;
+    }
     final leftSpan = _spanFrames(left);
     final rightTo = math.max(rightLock?.frameTo ?? 0, rightRead?.frameTo ?? 0);
     if (leftSpan == null ||
         wordTo < _ayahFirst[right] ||
-        rightTo <= leftSpan.frameFrom) return;
+        rightTo <= leftSpan.frameFrom) {
+      return;
+    }
     if (leftSpan.frameFrom < fr.startFrame || rightTo > fr.endFrame) return;
     final leftTo = math.max(leftSpan.wordTo, _lockedAyah[left]?.wordTo ?? -1);
     final leftWords = _wordPhones(math.max(_ayahFirst[left], leftSpan.wordFrom),
@@ -1521,8 +1545,9 @@ class Checker {
     }
     for (var a = left + 1; a < right; a++) {
       if (_ayahFinished(a) || _ledgerDone.contains(a)) continue;
-      if (_ayahText(a) == _ayahText(left) || _ayahText(a) == _ayahText(right))
+      if (_ayahText(a) == _ayahText(left) || _ayahText(a) == _ayahText(right)) {
         continue;
+      }
       var n = 0;
       for (var i = _ayahFirst[a]; i <= _ayahLast[a]; i++) {
         if (_words[i].end > _words[i].start) n++;
@@ -1541,13 +1566,16 @@ class Checker {
       final wi = _ayahFirst[a];
       if (_decided.contains(wi) ||
           _heldSlot(wi) ||
-          _overlapsConfirmedSkip(wi, _ayahLast[a])) continue;
+          _overlapsConfirmedSkip(wi, _ayahLast[a])) {
+        continue;
+      }
       final openIssue = _open[wi];
       if (openIssue != null &&
           openIssue.issue.cls != 'wrong_word' &&
           openIssue.issue.cls != 'omitted_word') {
-        if (openIssue.issue.cls == 'skipped_passage')
+        if (openIssue.issue.cls == 'skipped_passage') {
           _ledgerSpans[wi] = _ayahLast[a];
+        }
         continue;
       }
       final existing = issues[wi];
@@ -1583,8 +1611,9 @@ class Checker {
         continue;
       }
       final now = issues[wi];
-      if (now == null || now.cls == 'wrong_word' || now.cls == 'omitted_word')
+      if (now == null || now.cls == 'wrong_word' || now.cls == 'omitted_word') {
         issues[wi] = issue;
+      }
     }
   }
 
@@ -1835,7 +1864,9 @@ class Checker {
         final a = alignSubstring(tail, 0, tail.length, p, (_) => true);
         if (a == null ||
             a.end < tail.length - 1 ||
-            a.cost / unitCost / p.length > _phraseMaxCost) continue;
+            a.cost / unitCost / p.length > _phraseMaxCost) {
+          continue;
+        }
         if (_anchor != null) {
           final text = alignSubstring(
               _ref, _lo, _hi, tail.substring(a.start), (_) => true);
@@ -2024,8 +2055,9 @@ class Checker {
     double del(int i) {
       final ri = r(i);
       if (noise &&
-          (_ref[ri] == _at(_ref, ri - 1) || _ref[ri] == _at(_ref, ri + 1)))
+          (_ref[ri] == _at(_ref, ri - 1) || _ref[ri] == _at(_ref, ri + 1))) {
         return _held.toDouble();
+      }
       return deletionCost(_ref, ri).toDouble();
     }
 
@@ -2167,7 +2199,9 @@ class Checker {
     double ins(int at, int j) {
       final p = ps[j];
       if (!((at > 0 && reference[at - 1] == p) ||
-          (at < n && reference[at] == p))) return plain[j];
+          (at < n && reference[at] == p))) {
+        return plain[j];
+      }
       return math.min(insertionCost(reference, at, p, n).toDouble(), noise[j]);
     }
 
@@ -2355,8 +2389,9 @@ class Checker {
         v.obsTo = s.obs + 1;
         v.consumed++;
         _charge(v, _subCharge(_ref[s.ref], _obs[s.obs].p));
-        if (_ref[s.ref] == _obs[s.obs].p && consonants.contains(_ref[s.ref]))
+        if (_ref[s.ref] == _obs[s.obs].p && consonants.contains(_ref[s.ref])) {
           v.kept++;
+        }
         head = wi;
       } else {
         _charge(v, _delCharge(s.ref));
@@ -2387,7 +2422,9 @@ class Checker {
           _wrong(v) ||
           v.word < _anchor! ||
           v.obsFrom < 0 ||
-          v.obsTo <= v.obsFrom) continue;
+          v.obsTo <= v.obsFrom) {
+        continue;
+      }
       _growSpan(_readAyah, _ayahOf[v.word], v.word, _obs[v.obsFrom].start,
           _obs[v.obsTo - 1].end + 1);
     }
@@ -2442,8 +2479,10 @@ class Checker {
             rightV.stepTo == null) {
           continue;
         }
-        if (repairs.any(
-            (r) => left.stepFrom! < r.to && rightV.stepTo! > r.from)) continue;
+        if (repairs
+            .any((r) => left.stepFrom! < r.to && rightV.stepTo! > r.from)) {
+          continue;
+        }
         if (strict &&
             _open[rightV.word]?.issue.cls != 'added_word' &&
             intact.where((v) => v.obsFrom >= rightV.obsTo).length > 1) {
@@ -2521,8 +2560,9 @@ class Checker {
         for (var a = 1; a + _minAdded < n; a++) {
           if (l[a] > leftLimit) continue;
           for (var b = a + _minAdded; b < n; b++) {
-            if (consPrefix[b] - consPrefix[a] < 2 || r[n - b] > rightLimit)
+            if (consPrefix[b] - consPrefix[a] < 2 || r[n - b] > rightLimit) {
               continue;
+            }
             final cost = l[a] + r[n - b];
             if (joined - cost < _minHard * unitCost) continue;
             if (best == null ||
@@ -2737,7 +2777,9 @@ class Checker {
         if (fr == null ||
             fr.startFrame < 0 ||
             from < fr.startFrame ||
-            to > fr.endFrame) return true;
+            to > fr.endFrame) {
+          return true;
+        }
         final owns = math.log(0.5);
         for (var f = from; f < to; f++) {
           if (fr.row(f)[0] < owns) return false;
@@ -2856,8 +2898,10 @@ class Checker {
           at > 0 && at < _obs.length && _obs[at - 1].p == _obs[at].p;
       if (sameBorder(left.obsTo) || sameBorder(rightV.obsFrom)) continue;
       if (visits.any((v) => v.word == wi && complete(v))) continue;
-      if (added.any((a) => a.obsFrom < rightV.obsTo && a.obsTo > left.obsFrom))
+      if (added
+          .any((a) => a.obsFrom < rightV.obsTo && a.obsTo > left.obsFrom)) {
         continue;
+      }
       final path = steps.sublist(left.stepFrom!, rightV.stepTo!);
       if (path.any((s) =>
           s.op == _StepKind.jump ||
@@ -2958,8 +3002,9 @@ class Checker {
       }
       if (anyJunk) continue;
       if (added
-          .any((a) => a.obsFrom < rightV.obsFrom && a.obsTo > left.obsFrom))
+          .any((a) => a.obsFrom < rightV.obsFrom && a.obsTo > left.obsFrom)) {
         continue;
+      }
       final observed = sliceP(left.obsFrom, rightV.obsFrom);
       final ending = _lexical.ending(left.word, observed);
       if (ending == null || !ending.observedConsonant) continue;
@@ -2983,7 +3028,9 @@ class Checker {
         continue;
       }
       if (issues.containsKey(left.word) ||
-          candidates.any((c) => c.word == left.word)) continue;
+          candidates.any((c) => c.word == left.word)) {
+        continue;
+      }
       if (settled.any((v) =>
           !identical(v, left) &&
           v.word == left.word &&
@@ -3042,7 +3089,9 @@ class Checker {
     for (final left in settled) {
       if (left.covered != length(left.word)) continue;
       if (issues.containsKey(left.word) ||
-          candidates.any((c) => c.word == left.word)) continue;
+          candidates.any((c) => c.word == left.word)) {
+        continue;
+      }
       if (settled.any((v) =>
           !identical(v, left) &&
           v.word == left.word &&
@@ -3050,8 +3099,9 @@ class Checker {
         continue;
       }
       final partner = _nextWord(left.word);
-      if (partner >= _words.length || settled.any((v) => v.word == partner))
+      if (partner >= _words.length || settled.any((v) => v.word == partner)) {
         continue;
+      }
       final alts = _lexical.droppedSuffixes(left.word);
       if (alts.isEmpty) continue;
       _Visit? later;
@@ -3104,7 +3154,9 @@ class Checker {
           need++;
           final at = best.form.length + k;
           if (best.matches
-              .any((m) => m.refAt == at && _obs[m.obs].p == seq[at])) got++;
+              .any((m) => m.refAt == at && _obs[m.obs].p == seq[at])) {
+            got++;
+          }
         }
       }
       if (need == 0 || got < need) continue;
@@ -3127,8 +3179,9 @@ class Checker {
     }
 
     bool phraseSpan(String s) => _phrases.any((p) {
-          if ((p.length - s.length).abs() > (p.length * 0.6).ceil() + 4)
+          if ((p.length - s.length).abs() > (p.length * 0.6).ceil() + 4) {
             return false;
+          }
           final hit = alignSubstring(s, 0, s.length, p, (_) => true);
           return hit != null &&
               hit.start == 0 &&
@@ -3140,7 +3193,9 @@ class Checker {
     for (final w1 in visitWords) {
       if (w1 < first ||
           _words[w1].end == _words[w1].start ||
-          _ayahFirst[_ayahOf[w1]] != w1) continue;
+          _ayahFirst[_ayahOf[w1]] != w1) {
+        continue;
+      }
       final prev = _prevWord(w1);
       if (prev < 0 || _ayahOf[prev] == _ayahOf[w1]) continue;
       final lefts = [
@@ -3157,7 +3212,9 @@ class Checker {
           if (left.obsTo > rightV.obsFrom) continue;
           if (left.stepTo != null &&
               rightV.stepFrom != null &&
-              rightV.stepFrom! < left.stepTo!) continue;
+              rightV.stepFrom! < left.stepTo!) {
+            continue;
+          }
           if (best == null ||
               rightV.obsFrom < best.right.obsFrom ||
               (rightV.obsFrom == best.right.obsFrom &&
@@ -3196,7 +3253,9 @@ class Checker {
       if (fr == null ||
           fr.startFrame < 0 ||
           from < fr.startFrame ||
-          to > fr.endFrame) return true;
+          to > fr.endFrame) {
+        return true;
+      }
       final owns = math.log(0.5);
       for (var f = from; f < to; f++) {
         if (fr.row(f)[0] < owns) return false;
@@ -3240,7 +3299,9 @@ class Checker {
           v.obsFrom < 0 ||
           v.obsTo <= v.obsFrom ||
           v.stepFrom == null ||
-          v.stepTo == null) return false;
+          v.stepTo == null) {
+        return false;
+      }
       return formed(heard(v)) == formed(iso) ||
           formed(_stripEdge(heard(v))) == formed(_stripEdge(iso));
     }
@@ -3254,7 +3315,9 @@ class Checker {
         final id = argmax(f);
         if (id != 0 &&
             id - 1 < _inventory.length &&
-            _residueConsonant.contains(_inventory[id - 1])) return false;
+            _residueConsonant.contains(_inventory[id - 1])) {
+          return false;
+        }
       }
       return true;
     }
@@ -3309,8 +3372,11 @@ class Checker {
         continue;
       }
       final prev = _prevWord(rightWord);
-      if (prev < 0 || _ayahOf[prev] != _ayahOf[rightWord] || !waqfMarked(prev))
+      if (prev < 0 ||
+          _ayahOf[prev] != _ayahOf[rightWord] ||
+          !waqfMarked(prev)) {
         continue;
+      }
       final lefts = [
         for (final v in visits)
           if (v.word == prev && (complete(v) || pausalVisit(v))) v
@@ -3325,7 +3391,9 @@ class Checker {
           if (left.obsTo > rightV.obsFrom) continue;
           if (left.stepTo != null &&
               rightV.stepFrom != null &&
-              rightV.stepFrom! < left.stepTo!) continue;
+              rightV.stepFrom! < left.stepTo!) {
+            continue;
+          }
           if (best == null ||
               rightV.obsFrom < best.right.obsFrom ||
               (rightV.obsFrom == best.right.obsFrom &&
@@ -3377,8 +3445,9 @@ class Checker {
         seamPauses.add(seamPauses[i] + (runEndPause(i) ? 1 : 0));
         seamJunk.add(seamJunk[i] + (_obs[i].junk ? 1 : 0));
         if (seamPauses[i + 1] > seamPauses[i]) {
-          if (utteranceFrom >= 0)
+          if (utteranceFrom >= 0) {
             seamUtterances.add((from: utteranceFrom, to: i + 1));
+          }
           utteranceFrom = i + 1;
         }
       }
@@ -3396,15 +3465,20 @@ class Checker {
         if (w1 < first ||
             length(w1) == 0 ||
             _decided.contains(w1) ||
-            (issues[w1]?.lexicon ?? false)) continue;
+            (issues[w1]?.lexicon ?? false)) {
+          continue;
+        }
         final prev = _prevWord(w1);
         final w2 = _nextWord(w1);
         if (prev < 0 ||
             w2 >= _words.length ||
-            _words[prev].surah != _words[w1].surah) continue;
-        final innerAyah = _ayahOf[prev] == _ayahOf[w1];
-        if (innerAyah ? !waqfMarked(prev) : _ayahFirst[_ayahOf[w1]] != w1)
+            _words[prev].surah != _words[w1].surah) {
           continue;
+        }
+        final innerAyah = _ayahOf[prev] == _ayahOf[w1];
+        if (innerAyah ? !waqfMarked(prev) : _ayahFirst[_ayahOf[w1]] != w1) {
+          continue;
+        }
         final lefts = [
           for (final v in visits)
             if (v.word == prev && v.obsFrom >= 0 && v.obsTo > v.obsFrom) v
@@ -3422,10 +3496,13 @@ class Checker {
             final f0 = _obs[from].start;
             final f1 = _obs[to - 1].end + 1;
             if (f0 < fr.startFrame || f1 > fr.endFrame) continue;
-            if (innerAyah && seamPauses[end.obsFrom] == seamPauses[from])
+            if (innerAyah && seamPauses[end.obsFrom] == seamPauses[from]) {
               continue;
+            }
             if (!seamUtterances
-                .any((s) => s.from >= from && s.to <= end.obsFrom)) continue;
+                .any((s) => s.from >= from && s.to <= end.obsFrom)) {
+              continue;
+            }
             final key = jsonEncode([
               w1,
               f0,
@@ -3470,7 +3547,9 @@ class Checker {
               final said = _stripEdge(surplusNasal(sliceP(a, b)));
               if (said.isEmpty ||
                   _lexical.surplusWord(w1, said) == null ||
-                  phraseSpan(said)) continue;
+                  phraseSpan(said)) {
+                continue;
+              }
               if (_lexical.fragmentOfSeam(w1, said)) continue;
               final margins = excisedNeighbourMargins(
                 fr,
@@ -3480,8 +3559,9 @@ class Checker {
                 f1,
                 (_obs[a].start, _obs[b - 1].end + 1),
               );
-              if (margins == null || margins.any((m) => m < phraseSwitch))
+              if (margins == null || margins.any((m) => m < phraseSwitch)) {
                 continue;
+              }
               final preceding = _prevWord(prev);
               final prefixes = [
                 for (final v in visits)
@@ -3550,10 +3630,13 @@ class Checker {
         if (fillers == null ||
             slot.obsFrom < 0 ||
             slot.obsTo <= slot.obsFrom ||
-            slot.stepFrom == null) continue;
-        if (wi < first || _decided.contains(wi)) continue;
-        if (_cursor != wi && (_lockedAyah[_ayahOf[wi]]?.wordTo ?? -1) < wi)
+            slot.stepFrom == null) {
           continue;
+        }
+        if (wi < first || _decided.contains(wi)) continue;
+        if (_cursor != wi && (_lockedAyah[_ayahOf[wi]]?.wordTo ?? -1) < wi) {
+          continue;
+        }
         _Visit? left;
         for (final v in visits) {
           if (v.word == wi - 1 &&
@@ -3674,7 +3757,9 @@ class Checker {
             u.obsFrom >= 0 &&
             u.word > prev &&
             u.obsTo > 0 &&
-            u.obsTo <= v.obsFrom)) continue;
+            u.obsTo <= v.obsFrom)) {
+          continue;
+        }
         anchored = v.obsTo;
       }
       final start = anchored >= 0 ? anchored : fallbackFrom;
@@ -3916,8 +4001,9 @@ class Checker {
         final need = switchedClarity(path, span) < _unsure
             ? 2.0 * _supportMargin
             : phraseSwitch;
-        if (!(margin >= need) || (best != null && margin <= best.margin))
+        if (!(margin >= need) || (best != null && margin <= best.margin)) {
           continue;
+        }
         best = (path: path, span: span, margin: margin, need: need);
       }
       if (best == null) continue;
@@ -3956,8 +4042,9 @@ class Checker {
             beforeGap.right != _pendingGap!.right)) {
       _closeGap(out, issues, beforeGap.left, beforeGap.right, true);
     }
-    if (_pendingGap != null)
+    if (_pendingGap != null) {
       _closeGap(out, issues, _pendingGap!.left, _pendingGap!.right, isFinal);
+    }
     _keepLedger(issues);
 
     final bound = judged?.bound ?? const <int>{};
@@ -3965,8 +4052,9 @@ class Checker {
       for (final entry in issues.entries.toList()) {
         final wi = entry.key;
         final issue = entry.value;
-        if (issue.cls != 'skipped_passage' || _ledgerSpans.containsKey(wi))
+        if (issue.cls != 'skipped_passage' || _ledgerSpans.containsKey(wi)) {
           continue;
+        }
         for (final last in _ledgerSpans.values) {
           if (issue.word <= last) continue;
           var same = true;
@@ -4024,8 +4112,11 @@ class Checker {
       for (final entry in issues.entries.toList()) {
         final wi = entry.key;
         final added = entry.value;
-        if (added.cls != 'added_word' || added.lexicon || _decided.contains(wi))
+        if (added.cls != 'added_word' ||
+            added.lexicon ||
+            _decided.contains(wi)) {
           continue;
+        }
         final wrong = issues[_prevWord(wi)];
         if (wrong == null || wrong.cls != 'wrong_word') continue;
         final location = _toRef(wrong.word);
@@ -4098,7 +4189,9 @@ class Checker {
       final issue = entry.value;
       if (_open.containsKey(wi) || _decided.contains(wi)) continue;
       if (issue.cls == 'skipped_passage' &&
-          _overlapsConfirmedSkip(issue.word, issue.last)) continue;
+          _overlapsConfirmedSkip(issue.word, issue.last)) {
+        continue;
+      }
       final o = _Open(
         id: '${_words[wi].surah}:${_words[wi].ayah}:${_words[wi].word}#${++_seq}',
         issue: issue,
@@ -4174,13 +4267,15 @@ class Checker {
     if (cut < 0) return;
     final floor = _obs[cut].start;
     for (final b in _maddNow(steps).baseline) {
-      if (b.frame < floor && !_pastMadd.any((p) => p.frame == b.frame))
+      if (b.frame < floor && !_pastMadd.any((p) => p.frame == b.frame)) {
         _pastMadd.add(b);
+      }
     }
     final word = _index.wordAt(at);
     for (final o in _open.values.toList()) {
-      if (o.issue.word < word && _heldSlot(o.issue.word))
+      if (o.issue.word < word && _heldSlot(o.issue.word)) {
         _freezeSlot(o.issue.word, o);
+      }
     }
     for (final o in _open.values.toList()) {
       if (o.issue.word < word && !_heldSlot(o.issue.word)) _decide(o, out);
@@ -4315,7 +4410,9 @@ class Checker {
     for (final s in _steps) {
       if (s.op != _StepKind.diag ||
           s.obs + 1 >= _obs.length ||
-          _ref[s.ref] != _obs[s.obs].p) continue;
+          _ref[s.ref] != _obs[s.obs].p) {
+        continue;
+      }
       final p = _ref[s.ref];
       final token = _tokenId[p];
       if (token == null || token == 0) continue;
@@ -4397,8 +4494,9 @@ class Checker {
     }
     final out = <CheckerEvent>[];
     _frameMs = ev.frameMs;
-    if (_frames != null && ev.posteriors != null)
+    if (_frames != null && ev.posteriors != null) {
       _frames.append(ev.posteriors!);
+    }
     final next = _track(events, out);
     final before = _obs.length;
     for (final p in ev.phonemes) {

@@ -135,8 +135,9 @@ class HeadFrames {
       final f = a.startFrame + t;
       if (a.conf != null && t < a.conf!.length) _conf[f] = a.conf![t];
       if (a.gem != null && t < a.gem!.length) _gem[f] = a.gem![t];
-      if (a.boundary != null && t < a.boundary!.length)
+      if (a.boundary != null && t < a.boundary!.length) {
         _boundary[f] = a.boundary![t];
+      }
       if (a.timing != null && a.timing!.length >= (t + 1) * v) {
         final row = Float64List(v);
         for (var i = 0; i < v; i++) {

@@ -22,7 +22,9 @@ String _form(String s) =>
       sa.length > _endMax ||
       sb.length > _endMax ||
       i <= sa.length ||
-      i <= sb.length) return null;
+      i <= sb.length) {
+    return null;
+  }
   return (stem: a.substring(0, i), sa: sa, sb: sb);
 }
 
@@ -124,12 +126,14 @@ int hardConsonantEdits(String expected, String observed) {
           }
         }
 
-        if (i < r.length && j < o.length)
+        if (i < r.length && j < o.length) {
           step(1, 1, subCost(a[r[i].at], b[o[j].at]));
+        }
         if (i < r.length) step(1, 0, deletionCost(a, r[i].at));
-        if (j < o.length)
+        if (j < o.length) {
           step(0, 1,
               insertionCost(a, i < r.length ? r[i].at : a.length, b[o[j].at]));
+        }
       }
     }
   }
@@ -327,7 +331,9 @@ class LexicalWords {
         if (own.contains(alt)) continue;
         final fromWritten = _residual(written.f, alt);
         if (fromWritten == null ||
-            _endSegment(fromWritten.sa, fromWritten.sb) == null) continue;
+            _endSegment(fromWritten.sa, fromWritten.sb) == null) {
+          continue;
+        }
         final fromHeard = _residual(alt, heard);
         if (fromHeard == null) continue;
         best = math.min(
@@ -358,7 +364,9 @@ class LexicalWords {
         final r = _residual(written, alt);
         if (r == null ||
             _consonantsOf(r.sa).isEmpty ||
-            _consonantsOf(r.sb).isNotEmpty) continue;
+            _consonantsOf(r.sb).isNotEmpty) {
+          continue;
+        }
         for (final raw in _rawByForm[alt] ?? const <String>[]) {
           if (seen.add(raw)) out.add(raw);
         }

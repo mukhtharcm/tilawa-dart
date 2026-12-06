@@ -52,8 +52,9 @@ class TilawaModelStore {
     if (!marker.existsSync() || !model.existsSync()) return null;
     try {
       final j = jsonDecode(marker.readAsStringSync()) as Map<String, dynamic>;
-      if (j['sha256'] != spec.sha256 || model.lengthSync() != spec.bytes)
+      if (j['sha256'] != spec.sha256 || model.lengthSync() != spec.bytes) {
         return null;
+      }
     } catch (_) {
       return null;
     }

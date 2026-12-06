@@ -68,8 +68,11 @@ MaddSites maddSites(ReferenceIndex index) {
     if (_trail(ph) == 0) continue;
     final w = index.words[i];
     final n = index.words[i + 1];
-    if (n.surah != w.surah || n.ayah != w.ayah || !phone[i + 1].startsWith('ء'))
+    if (n.surah != w.surah ||
+        n.ayah != w.ayah ||
+        !phone[i + 1].startsWith('ء')) {
       continue;
+    }
     munfasil[i] = i + 1;
     final sk = skel[i];
     if (sk.isEmpty) continue;
@@ -77,8 +80,9 @@ MaddSites maddSites(ReferenceIndex index) {
     if (!'اوي'.contains(last)) continue;
     final short = sk.substring(0, sk.length - 1);
     if (short.isEmpty || !attested.contains(short)) continue;
-    if (i + 3 >= index.words.length || index.words[i + 3].surah != w.surah)
+    if (i + 3 >= index.words.length || index.words[i + 3].surah != w.surah) {
       continue;
+    }
     final key = [short, ...skel.sublist(i + 1, i + 4)].join('\x00');
     var alt = '';
     for (final j in grams[key] ?? const <int>[]) {

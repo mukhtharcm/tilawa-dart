@@ -4,15 +4,19 @@ import 'dart:convert';
 
 import 'model_manifest.dart';
 
+/// Built-in manifests and download specifications for official Tilawa v2 ONNX models.
 class TilawaModelRegistry {
   const TilawaModelRegistry._();
 
+  /// Streaming Zipformer manifest for the Tilawa v2 Lite model (~24 MB).
   static final ModelManifest v2LiteManifest = ModelManifest.fromJson(
       jsonDecode(_v2LiteManifestJson) as Map<String, dynamic>);
 
+  /// Streaming Zipformer manifest for the Tilawa v2 Full model (~68 MB).
   static final ModelManifest v2FullManifest = ModelManifest.fromJson(
       jsonDecode(_v2FullManifestJson) as Map<String, dynamic>);
 
+  /// Download & verification spec for `tilawa-v2-lite-c16-l128-int8@1`.
   static final ModelTierSpec v2Lite = ModelTierSpec(
     tier: 'lite',
     id: 'tilawa-v2-lite-c16-l128-int8',

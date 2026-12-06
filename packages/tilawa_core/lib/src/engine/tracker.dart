@@ -297,8 +297,9 @@ Int32List _ayahOpenings(ReferenceIndex index) {
   ReferenceWord? last;
   for (final w in index.words) {
     if (w.end <= w.start ||
-        (last != null && last.surah == w.surah && last.ayah == w.ayah))
+        (last != null && last.surah == w.surah && last.ayah == w.ayah)) {
       continue;
+    }
     last = w;
     final end = math.min(index.phonemes.length, w.start + _fitReach);
     openings
@@ -1037,8 +1038,9 @@ class Tracker {
         }
         if (inside) break;
       }
-      if (inside)
+      if (inside) {
         bonus = math.max(bonus, _maxPriorBonus * pr.weight.clamp(0.0, 1.0));
+      }
     }
     final prior = options.prior;
     if (prior == null) return bonus;
@@ -1097,11 +1099,14 @@ class Tracker {
         continue;
       }
       right++;
-      if (_isWordStart(m.offset + op.refAt) && boundaries.contains(op.obsAt))
+      if (_isWordStart(m.offset + op.refAt) && boundaries.contains(op.obsAt)) {
         rightBoundary = true;
+      }
       if (rightBoundary &&
           right >= index.gramSize &&
-          left + right >= options.minPhonemes) return true;
+          left + right >= options.minPhonemes) {
+        return true;
+      }
     }
     return false;
   }
@@ -1475,7 +1480,9 @@ class Tracker {
           alignSubstring(_heard, lo, _heard.length, phrase.p, (_) => true);
       if (a == null ||
           a.end < _heard.length - 1 ||
-          a.cost / unitCost / n > _phraseMaxCost) continue;
+          a.cost / unitCost / n > _phraseMaxCost) {
+        continue;
+      }
       var heardTail = 0;
       for (final o in a.path) {
         if (o.op == AlignOpKind.match && o.obsAt >= n - 2) heardTail++;
@@ -1498,8 +1505,9 @@ class Tracker {
           (o) => o == 0,
           strictStart: true,
         );
-        if (a != null && a.cost / unitCost / k <= _phraseMaxCost / 2.0)
+        if (a != null && a.cost / unitCost / k <= _phraseMaxCost / 2.0) {
           return true;
+        }
       }
     }
     return false;
@@ -1562,8 +1570,9 @@ class Tracker {
           return ms.map((m) => m.cost).reduce(math.min);
         }
 
-        if (bestCost(_observed, _observedConf) <= bestCost(collapsed, conf))
+        if (bestCost(_observed, _observedConf) <= bestCost(collapsed, conf)) {
           continue;
+        }
         _observed = collapsed;
         _observedConf = conf;
         _observedFrames.removeRange(at, at + n);
@@ -1944,8 +1953,9 @@ class Tracker {
     final destText = _phonesBetween(ex.dest + from, ex.dest + ex.length);
     final homeCost = anchorFitCost(homeText, ex.phones);
     final destCost = anchorFitCost(destText, ex.phones);
-    if (homeCost == null || destCost == null || homeCost > destCost)
+    if (homeCost == null || destCost == null || homeCost > destCost) {
       return null;
+    }
     final end = ex.home + ex.length - 1;
     return _emit(PositionEvent(
       timeMs: _lastFrame * (_frameMs ?? 0),
@@ -1997,8 +2007,9 @@ class Tracker {
       _twin!.buf = '';
     } else {
       _twin!.buf += p;
-      if (_twin!.buf.length > 96)
+      if (_twin!.buf.length > 96) {
         _twin!.buf = _twin!.buf.substring(_twin!.buf.length - 96);
+      }
     }
 
     final span = _twin!.span;
@@ -2110,7 +2121,9 @@ class Tracker {
     final prev = _last!.observed.first;
     if (_last!.state == 'locked' &&
         prev.word == word &&
-        prev.spanStart == spanStart) return null;
+        prev.spanStart == spanStart) {
+      return null;
+    }
     final newRun = prev.spanStart != spanStart;
     if ((_weak || (_openingContest?.held ?? false)) && newRun) return null;
     if (newRun &&
@@ -2203,7 +2216,9 @@ class Tracker {
         if (_memorization && _afterBasmala != null) {
           final first = index.words[_firstWord(a.lock!)];
           if (!(first.surah == _afterBasmala!.from.surah + 1 &&
-              first.ayah == 1)) _frozen ??= _steady;
+              first.ayah == 1)) {
+            _frozen ??= _steady;
+          }
         }
         _afterBasmala = null;
         final released =
@@ -2392,8 +2407,9 @@ class Tracker {
             : _maxHistory;
     if (_observed.length <= keep) return;
     _keepLast(keep);
-    if (_observedFrames.isNotEmpty)
+    if (_observedFrames.isNotEmpty) {
       _posteriors?.dropBefore(_observedFrames.first.start);
+    }
   }
 
   List<PositionEvent> _evaluateSuffix(int fresh) {
@@ -2406,8 +2422,10 @@ class Tracker {
     final a = _assessOutsidePhrases();
     if (a.lock != null) {
       _lockedOn = a.lock;
-      if (!_everLocked && longestSpanAt(_allSpans, _lastWord(a.lock!)) != null)
+      if (!_everLocked &&
+          longestSpanAt(_allSpans, _lastWord(a.lock!)) != null) {
         _arm = true;
+      }
       return [_emit(a.event)];
     }
     _observed = savedObs;
@@ -2473,7 +2491,9 @@ class Tracker {
         a = _spokenStep(a, 1), b = _spokenStep(b, 1)) {
       final text = _writtenAs(a);
       if ((text == null || text != _writtenAs(b)) &&
-          _soundsOf(a) != _soundsOf(b)) break;
+          _soundsOf(a) != _soundsOf(b)) {
+        break;
+      }
       n++;
     }
     var ours = '';
@@ -2663,8 +2683,9 @@ class Tracker {
       }
       if (phraseFits) continue;
       final a = _fitAt(_declaredOffset, text);
-      if (a == null || a.start != _declaredOffset || a.per > options.maxPer)
+      if (a == null || a.start != _declaredOffset || a.per > options.maxPer) {
         continue;
+      }
       final shared = _contestLimit(fits, cost.toDouble(), text, 0);
       if (shared == 0) continue;
       final contest = shared.isInfinite

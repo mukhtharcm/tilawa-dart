@@ -51,8 +51,9 @@ final Set<String> consonants = {
 int subCost(String ref, String obs) {
   if (ref == obs) return 0;
   if (_confusable.contains(ref + obs)) return _confusableCost;
-  if (_shortVowels.contains(ref) && _shortVowels.contains(obs))
+  if (_shortVowels.contains(ref) && _shortVowels.contains(obs)) {
     return _shortVowelCost;
+  }
   return unitCost;
 }
 

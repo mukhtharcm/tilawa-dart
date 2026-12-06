@@ -20,8 +20,9 @@ Map<int, List<String>> formulaSlots(ReferenceIndex index) {
     final word = index.words[i];
     final next = i + 1 < index.words.length ? index.words[i + 1] : null;
     final lead = index.words[i - 2];
-    if (next != null && next.surah == word.surah && next.ayah == word.ayah)
+    if (next != null && next.surah == word.surah && next.ayah == word.ayah) {
       continue;
+    }
     if (lead.surah != word.surah || lead.ayah != word.ayah) continue;
     if (index.words[i - 2].start == index.words[i - 2].end ||
         index.words[i - 1].start == index.words[i - 1].end ||

@@ -153,9 +153,10 @@ Float32List pcm16ToFloat(Uint8List bytes) {
       rate = bd.getUint32(p + 12, Endian.little);
       bits = bd.getUint16(p + 22, Endian.little);
     } else if (id == 'data') {
-      if (bits != 16)
+      if (bits != 16) {
         throw UnsupportedError(
             'Only 16-bit PCM WAV is supported (got $bits-bit)');
+      }
       final end = (p + 8 + size) > bytes.length ? bytes.length : p + 8 + size;
       final frames = (end - p - 8) ~/ (2 * channels);
       final out = Float32List(frames);

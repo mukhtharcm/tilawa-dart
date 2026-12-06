@@ -153,8 +153,9 @@ List<WordGap> interWordGaps({
   for (var i = 0; i < segs.length - 1; i++) {
     final left = segs[i];
     final right = segs[i + 1];
-    if (right.wi != left.wi + 1 || !left.confident || !right.confident)
+    if (right.wi != left.wi + 1 || !left.confident || !right.confident) {
       continue;
+    }
     final fromFrame = left.last + 1;
     final toFrame = right.first;
     if (toFrame - fromFrame < minFrames) continue;

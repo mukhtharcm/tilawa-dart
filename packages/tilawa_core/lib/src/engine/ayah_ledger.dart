@@ -45,8 +45,9 @@ double? absenceMargin(
   if (read.ids.isEmpty || skip.ids.isEmpty) return null;
   final readNll = frames.nll(read.ids, from, to, repeats: read.repeats);
   final skipNll = frames.nll(skip.ids, from, to, repeats: skip.repeats);
-  if (!skipNll.isFinite)
+  if (!skipNll.isFinite) {
     return readNll.isFinite ? double.negativeInfinity : null;
+  }
   if (!readNll.isFinite) return double.infinity;
   return readNll - skipNll;
 }

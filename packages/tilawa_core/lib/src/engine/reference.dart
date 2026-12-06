@@ -95,8 +95,12 @@ String normalizePhonemesForReference(String phonemes, ReferenceIndex index) {
 }
 
 String? _plainOnset(String connected, String? iso) {
-  if (connected.isEmpty || iso == null || iso.isEmpty || connected[0] != iso[0])
+  if (connected.isEmpty ||
+      iso == null ||
+      iso.isEmpty ||
+      connected[0] != iso[0]) {
     return null;
+  }
   int run(String s) {
     var n = 1;
     while (n < s.length && s[n] == s[0]) {

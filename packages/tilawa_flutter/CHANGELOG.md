@@ -1,3 +1,8 @@
+## 0.2.1
+
+* Added `analysis_options.yaml` (`package:flutter_lints/flutter.yaml`) and resolved all static analysis lints.
+* Updated `tilawa_core` to `^0.1.2` with tighter public API docs and added prominent attribution to Yazin Alirhayim (`tilawa.dev` / `yazinsai/tilawa`) in README.
+
 ## 0.2.0
 
 * Added `TilawaWorker`, a built-in background Dart `Isolate` helper (with automatic `BackgroundIsolateBinaryMessenger` setup, `startFreeRecitation`, `startMemorization`, zero-copy `pushPcm16`/`pushFloat32`, and typed `TilawaWorkerEvent` streams).

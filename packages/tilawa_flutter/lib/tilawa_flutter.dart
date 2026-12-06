@@ -125,8 +125,9 @@ class FlutterOrtSessionBackend implements OrtSessionBackend {
   @override
   Future<Map<String, OrtTensorHandle>> run(
       Map<String, OrtTensorHandle> feeds) async {
-    if (_disposed)
+    if (_disposed) {
       throw StateError('FlutterOrtSessionBackend already disposed');
+    }
     final nativeFeeds = <String, OrtValue>{};
     for (final entry in feeds.entries) {
       final h = entry.value;

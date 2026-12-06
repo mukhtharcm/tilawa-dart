@@ -39,8 +39,9 @@ List<int>? _compat(List<_Ayah> ayahs, int i, int j) {
 }
 
 bool _consecutive(List<_Ayah> ayahs, int prev, int next) {
-  if (prev < 0 || next < 0 || prev >= ayahs.length || next >= ayahs.length)
+  if (prev < 0 || next < 0 || prev >= ayahs.length || next >= ayahs.length) {
     return false;
+  }
   final a = ayahs[prev];
   final b = ayahs[next];
   return a.surah == b.surah && b.ayah == a.ayah + 1;
@@ -51,8 +52,9 @@ String spanId(SlotSpan span) => '${span.starts.join(",")}:${span.length}';
 SlotSpan? longestSpanAt(List<SlotSpan> spans, int word) {
   SlotSpan? best;
   for (final span in spans) {
-    if (!span.starts.any((st) => word >= st && word < st + span.length))
+    if (!span.starts.any((st) => word >= st && word < st + span.length)) {
       continue;
+    }
     if (best == null || span.length > best.length) best = span;
   }
   return best;

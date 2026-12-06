@@ -4,7 +4,7 @@
 [![CI](https://github.com/mukhtharcm/tilawa-dart/actions/workflows/ci.yml/badge.svg)](https://github.com/mukhtharcm/tilawa-dart/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Pure-Dart `dart:ffi` ONNX Runtime C API (`OrtApi` vtable) backend for [`tilawa_core`](https://pub.dev/packages/tilawa_core).
+Pure-Dart `dart:ffi` ONNX Runtime C API (`OrtApi` vtable) backend for [`tilawa_core`](https://pub.dev/packages/tilawa_core) (an unofficial Dart port of [Tilawa](https://tilawa.dev) by [Yazin Alirhayim](https://github.com/yazinsai/tilawa)).
 
 Runs synchronously inside standalone `dart test`, CLI tools, desktop apps, and Dart backend servers (e.g. server-side recitation validation) with **zero Flutter dependency**.
 

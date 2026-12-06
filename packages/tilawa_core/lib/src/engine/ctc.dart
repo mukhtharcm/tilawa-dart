@@ -184,7 +184,9 @@ List<Int32List>? _repeatBack(List<(int, int)>? repeats, int l) {
       if (state < 0 ||
           state >= sLen ||
           state == 2 * start + 1 ||
-          !seen[start].add(state)) return;
+          !seen[start].add(state)) {
+        return;
+      }
       lists[start].add(state);
       any = true;
     }

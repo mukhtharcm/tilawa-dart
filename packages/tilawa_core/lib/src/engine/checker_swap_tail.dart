@@ -43,8 +43,9 @@ class SwapTailAccusation extends SwapTailSpan {
       wrong.obsTo > added.obsFrom) {
     return null;
   }
-  if (visits.any((v) => v.obsFrom < added.obsFrom && v.obsTo > wrong.obsTo))
+  if (visits.any((v) => v.obsFrom < added.obsFrom && v.obsTo > wrong.obsTo)) {
     return null;
+  }
   for (var k = wrong.obsTo - 1; k < added.obsFrom; k++) {
     if (labelledPause(k)) return null;
   }

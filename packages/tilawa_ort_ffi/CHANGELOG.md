@@ -1,3 +1,8 @@
+## 0.1.2
+
+* Added `analysis_options.yaml` (`package:lints/recommended.yaml`) and resolved all static analysis lints.
+* Updated `tilawa_core` to `^0.1.2` and added attribution to Yazin Alirhayim (`tilawa.dev` / `yazinsai/tilawa`) in README.
+
 ## 0.1.1
 
 * Improved README badges/guides and formatted all Dart sources for full pub.dev score compliance.

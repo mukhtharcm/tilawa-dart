@@ -4,7 +4,9 @@
 [![CI](https://github.com/mukhtharcm/tilawa-dart/actions/workflows/ci.yml/badge.svg)](https://github.com/mukhtharcm/tilawa-dart/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-On-device, offline Quran recitation tracking and mistake checking for **Flutter** — powered by [Tilawa v2](https://github.com/yazinsai/tilawa) (`@tilawa/core 2.1.0`) and ONNX Runtime.
+On-device, offline Quran recitation tracking and mistake checking for **Flutter** — an unofficial Dart/Flutter port of **[Tilawa](https://tilawa.dev)** (`@tilawa/core 2.1.0`) by **[Yazin Alirhayim](https://github.com/yazinsai/tilawa)**, powered by ONNX Runtime.
+
+> **Credits:** Created on top of [Tilawa](https://tilawa.dev) by **Yazin Alirhayim** ([github.com/yazinsai/tilawa](https://github.com/yazinsai/tilawa)), who built `@tilawa/core` (MIT) and released the open Tilawa v2 Quran acoustic models under **CC BY 4.0**.
 
 Re-exports [`tilawa_core`](https://pub.dev/packages/tilawa_core) completely, so Flutter apps only need **one dependency** and **one import**.
 

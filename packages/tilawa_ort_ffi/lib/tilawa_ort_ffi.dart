@@ -448,8 +448,9 @@ class FfiOrtSessionBackend implements OrtSessionBackend {
       return ffi.DynamicLibrary.open(explicit);
     }
     if (Platform.isIOS) return ffi.DynamicLibrary.process();
-    if (Platform.isMacOS)
+    if (Platform.isMacOS) {
       return ffi.DynamicLibrary.open('libonnxruntime.dylib');
+    }
     if (Platform.isWindows) return ffi.DynamicLibrary.open('onnxruntime.dll');
     return ffi.DynamicLibrary.open('libonnxruntime.so');
   }

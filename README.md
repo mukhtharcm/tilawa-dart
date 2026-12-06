@@ -5,7 +5,9 @@
 [![pub package](https://img.shields.io/pub/v/tilawa_core.svg?label=tilawa_core)](https://pub.dev/packages/tilawa_core)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-MIT-licensed Dart & Flutter port of [Tilawa](https://github.com/yazinsai/tilawa) (`@tilawa/core 2.1.0`) for **100% on-device, offline Quran recitation tracking and mistake checking**.
+MIT-licensed Dart & Flutter port of **[Tilawa](https://tilawa.dev)** (`@tilawa/core 2.1.0`) by **[Yazin Alirhayim](https://github.com/yazinsai/tilawa)** for **100% on-device, offline Quran recitation tracking and mistake checking**.
+
+> **Credits:** All credit for the Tilawa architecture, `@tilawa/core` tracking & mistake-checking algorithms, and the open **CC BY 4.0** Quran acoustic models goes to **Yazin Alirhayim** ([tilawa.dev](https://tilawa.dev) · [github.com/yazinsai/tilawa](https://github.com/yazinsai/tilawa)). This repository is an unofficial community Dart & Flutter port.
 
 - **Audio never leaves the device** — runs on CPU at ~0.05× real-time (~20× faster than live speech).
 - **12/12 upstream `@tilawa/core 2.1.0` golden parity** — 361/361 position events, 12/12 checker events, 4/4 mistakes.

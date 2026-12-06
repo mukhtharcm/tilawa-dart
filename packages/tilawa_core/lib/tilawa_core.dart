@@ -1,35 +1,38 @@
 /// Pure-Dart Tilawa v2 Quran recitation engine.
+///
+/// Unofficial community Dart port of `@tilawa/core` 2.1.0 by Yazin Alirhayim
+/// (`https://tilawa.dev`, `https://github.com/yazinsai/tilawa`).
 library;
 
 export 'src/api/session.dart';
 export 'src/credits/credits.dart';
-export 'src/engine/align.dart';
-export 'src/engine/ayah_ledger.dart';
-export 'src/engine/boundary_windows.dart';
-export 'src/engine/checker.dart';
-export 'src/engine/checker_lexical.dart';
-export 'src/engine/checker_swap_tail.dart';
-export 'src/engine/ctc.dart';
-export 'src/engine/duration.dart';
+export 'src/engine/checker.dart'
+    show
+        Checker,
+        CheckerConfirm,
+        CheckerConfirmDelay,
+        CheckerConfirmNextWord,
+        CheckerOptions,
+        CheckerPolicy,
+        CheckerRefinements,
+        CheckerV2Options;
+export 'src/engine/duration.dart' show DurationRatio;
 export 'src/engine/events.dart';
 export 'src/engine/evidence.dart';
-export 'src/engine/formula_slots.dart';
-export 'src/engine/fuzzy.dart';
-export 'src/engine/gap_decode.dart';
-export 'src/engine/gating.dart';
-export 'src/engine/hypotheses.dart';
-export 'src/engine/listener_channel.dart';
-export 'src/engine/local.dart';
-export 'src/engine/madd_drops.dart';
-export 'src/engine/multihead.dart';
-export 'src/engine/mushaf_marks.dart';
-export 'src/engine/noisy_channel.dart';
-export 'src/engine/parallel_phrases.dart';
-export 'src/engine/reference.dart';
-export 'src/engine/seam_excision.dart';
-export 'src/engine/seam_insertion.dart';
-export 'src/engine/slot_spans.dart';
-export 'src/engine/tracker.dart';
+export 'src/engine/reference.dart'
+    show
+        Phrase,
+        ReferenceIndex,
+        ReferenceWord,
+        loadReferenceIndex,
+        parsePhrases;
+export 'src/engine/tracker.dart'
+    show
+        Tracker,
+        TrackerOptions,
+        TrackerRefinements,
+        trackerAcquireMs,
+        trackerInput;
 export 'src/runtime/audio.dart';
 export 'src/runtime/fbank.dart';
 export 'src/runtime/listener.dart';
