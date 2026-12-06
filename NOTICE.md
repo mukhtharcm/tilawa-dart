@@ -1,6 +1,6 @@
 # Notices
 
-This repository's Dart code (`tilawa_engine`, `tilawa_ort_ffi`, `tilawa_ort_flutter`) is MIT-licensed (`LICENSE`).
+This repository's Dart code (`tilawa_flutter`, `tilawa_engine`, `tilawa_ort_ffi`) is MIT-licensed (`LICENSE`).
 
 It is a Dart port of [`@tilawa/core`](https://github.com/yazinsai/tilawa) (`v2.1.0`, engine commit `9ac9e4a0`), which is MIT-licensed by Yazin Alirhayim / Tilawa (`tilawa.dev`).
 

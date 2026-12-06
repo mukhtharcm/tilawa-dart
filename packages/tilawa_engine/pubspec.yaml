@@ -1,7 +1,14 @@
 name: tilawa_engine
 description: Pure-Dart port of the Tilawa v2 on-device Quran recitation engine (fbank, streaming multi-head listener, tracker, checker, and model store).
 version: 0.1.0
-repository: https://github.com/mukhtharcm/tilawa-dart
+repository: https://github.com/mukhtharcm/tilawa-dart/tree/main/packages/tilawa_engine
+issue_tracker: https://github.com/mukhtharcm/tilawa-dart/issues
+topics:
+  - quran
+  - tilawa
+  - speech-recognition
+  - onnx
+  - audio
 resolution: workspace
 
 environment:

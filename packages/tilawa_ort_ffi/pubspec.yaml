@@ -1,7 +1,14 @@
 name: tilawa_ort_ffi
-description: Pure-Dart dart:ffi ONNX Runtime backend for tilawa_engine (host dart test, CLI, desktop, and custom FFI integration).
+description: Pure-Dart dart:ffi ONNX Runtime backend for tilawa_engine (host dart test, CLI, server, and desktop integration).
 version: 0.1.0
-repository: https://github.com/mukhtharcm/tilawa-dart
+repository: https://github.com/mukhtharcm/tilawa-dart/tree/main/packages/tilawa_ort_ffi
+issue_tracker: https://github.com/mukhtharcm/tilawa-dart/issues
+topics:
+  - quran
+  - tilawa
+  - onnx
+  - ffi
+  - audio
 resolution: workspace
 
 environment:

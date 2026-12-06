@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Resolve workspace dependencies
+        run: flutter pub get
+
+      - name: Analyze all packages
+        run: |
+          dart analyze packages/tilawa_engine
+          dart analyze packages/tilawa_ort_ffi
+          flutter analyze packages/tilawa_flutter
+
+      - name: Test tilawa_engine
+        working-directory: packages/tilawa_engine
+        run: dart test
+
+      - name: Publish dry-run (tilawa_engine)
+        working-directory: packages/tilawa_engine
+        run: dart pub publish --dry-run

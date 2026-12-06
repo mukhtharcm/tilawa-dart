@@ -1,14 +1,35 @@
 # tilawa-dart
 
-MIT-licensed, pure-Dart port of [Tilawa](https://github.com/yazinsai/tilawa) (`@tilawa/core 2.1.0`) for real-time Quran recitation tracking and mistake checking on Dart and Flutter.
+MIT-licensed Dart & Flutter port of [Tilawa](https://github.com/yazinsai/tilawa) (`@tilawa/core 2.1.0`) for **on-device, real-time Quran recitation tracking and mistake checking**.
+
+## Quick Start (Flutter — 1 package)
+
+```bash
+flutter pub add tilawa_flutter
+```
+
+`tilawa_flutter` re-exports everything from `tilawa_engine` plus the Flutter ONNX Runtime backend (`FlutterOrtSessionBackend`), so Flutter apps only need a single dependency and a single import:
+
+```dart
+import 'package:tilawa_flutter/tilawa_flutter.dart';
+```
+
+### Android Release Builds (R8 / ProGuard)
+
+`onnxruntime-android` resolves `ai.onnxruntime.*` classes from JNI at runtime. Add these two lines to your app's `android/app/proguard-rules.pro` so Android release builds do not strip them:
+
+```proguard
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**
+```
 
 ## Packages
 
-| Package | Dependencies | Purpose |
+| Package | Audience | Purpose |
 | :--- | :--- | :--- |
-| `packages/tilawa_engine` | Pure Dart (`collection`, `crypto`, `meta`) | Complete Tilawa v2 runtime (80-bin Kaldi fbank, SNR estimator, streaming multi-head Zipformer CTC listener with v3 tajweed head hooks, mirror-capable model store), **Tracker v2**, and **Mistake Checker v2** (gating, boundary windows, ayah ledger, seam excision, madd drops, noisy channel, delayed durations). |
-| `packages/tilawa_ort_ffi` | `dart:ffi` + `tilawa_engine` | Direct C API (`OrtApi` vtable) ONNX Runtime backend for host `dart test`, CLI tools, desktop, and fallback runtimes. |
-| `packages/tilawa_ort_flutter` | `flutter_onnxruntime ^1.10.0` + `tilawa_engine` | Flutter mobile/desktop ONNX Runtime adapter (ORT 1.28.0 on Android & iOS CocoaPods/SPM) keeping streaming Zipformer state tensors native-resident. |
+| [`tilawa_flutter`](packages/tilawa_flutter) | **Flutter apps** (1-line install) | Flutter ONNX Runtime backend (`flutter_onnxruntime ^1.10.0`) + full re-export of `tilawa_engine`. Keeps streaming Zipformer state tensors native-resident across Android, iOS, macOS, Linux, Windows, and Web. |
+| [`tilawa_engine`](packages/tilawa_engine) | Pure Dart / custom backends | Complete Tilawa v2 runtime (80-bin Kaldi fbank, SNR estimator, streaming multi-head Zipformer CTC listener with v3 tajweed hooks, mirror-capable model store), **Tracker v2**, and **Mistake Checker v2**. |
+| [`tilawa_ort_ffi`](packages/tilawa_ort_ffi) | Pure-Dart CLI / Server / `dart test` | Direct C API (`OrtApi` vtable) `dart:ffi` ONNX Runtime backend with zero Flutter dependency. |
 
 ## Verification
 
@@ -19,4 +40,4 @@ MIT-licensed, pure-Dart port of [Tilawa](https://github.com/yazinsai/tilawa) (`@
 ## Attribution & Licensing
 
 - **Code:** MIT License (see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md)).
-- **Model weights:** NOT bundled in this repository. Tilawa v2 ONNX weights (`lite-v2.onnx`, `full-v2.onnx`) are downloaded at runtime via `TilawaModelStore` and are licensed under CC BY 4.0 by Tilawa (derived from QDAT / QuranMB / EveryAyah / Tarteel / Retasy / Quran-MD). Use `TilawaCredits.v2Attribution` in your app's credits screen.
+- **Model weights:** NOT bundled in this repository. Tilawa v2 ONNX weights (`lite-v2.onnx`, `full-v2.onnx`) are downloaded at runtime via `TilawaModelStore` and are licensed under CC BY 4.0 by Tilawa (`tilawa.dev`). Use `TilawaCredits.v2Attribution` in your app's credits screen.
