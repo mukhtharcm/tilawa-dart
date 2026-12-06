@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:test/test.dart';
-import 'package:tilawa_engine/tilawa_engine.dart';
+import 'package:tilawa_core/tilawa_core.dart';
 
 void main() {
   test('TilawaModelStore handles mirror fallback, Range resume, sha256 verification, and legacy v1 cleanup', () async {

@@ -8,7 +8,7 @@ MIT-licensed Dart & Flutter port of [Tilawa](https://github.com/yazinsai/tilawa)
 flutter pub add tilawa_flutter
 ```
 
-`tilawa_flutter` re-exports everything from `tilawa_engine` plus the Flutter ONNX Runtime backend (`FlutterOrtSessionBackend`), so Flutter apps only need a single dependency and a single import:
+`tilawa_flutter` re-exports everything from `tilawa_core` plus the Flutter ONNX Runtime backend (`FlutterOrtSessionBackend`), so Flutter apps only need a single dependency and a single import:
 
 ```dart
 import 'package:tilawa_flutter/tilawa_flutter.dart';
@@ -27,8 +27,8 @@ import 'package:tilawa_flutter/tilawa_flutter.dart';
 
 | Package | Audience | Purpose |
 | :--- | :--- | :--- |
-| [`tilawa_flutter`](packages/tilawa_flutter) | **Flutter apps** (1-line install) | Flutter ONNX Runtime backend (`flutter_onnxruntime ^1.10.0`) + full re-export of `tilawa_engine`. Keeps streaming Zipformer state tensors native-resident across Android, iOS, macOS, Linux, Windows, and Web. |
-| [`tilawa_engine`](packages/tilawa_engine) | Pure Dart / custom backends | Complete Tilawa v2 runtime (80-bin Kaldi fbank, SNR estimator, streaming multi-head Zipformer CTC listener with v3 tajweed hooks, mirror-capable model store), **Tracker v2**, and **Mistake Checker v2**. |
+| [`tilawa_flutter`](packages/tilawa_flutter) | **Flutter apps** (1-line install) | Flutter ONNX Runtime backend (`flutter_onnxruntime ^1.10.0`) + full re-export of `tilawa_core`. Keeps streaming Zipformer state tensors native-resident across Android, iOS, macOS, Linux, Windows, and Web. |
+| [`tilawa_core`](packages/tilawa_core) | Pure Dart / custom backends | Complete Tilawa v2 runtime (80-bin Kaldi fbank, SNR estimator, streaming multi-head Zipformer CTC listener with v3 tajweed hooks, mirror-capable model store), **Tracker v2**, and **Mistake Checker v2**. |
 | [`tilawa_ort_ffi`](packages/tilawa_ort_ffi) | Pure-Dart CLI / Server / `dart test` | Direct C API (`OrtApi` vtable) `dart:ffi` ONNX Runtime backend with zero Flutter dependency. |
 
 ## Verification

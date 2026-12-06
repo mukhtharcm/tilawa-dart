@@ -1,6 +1,6 @@
 # tilawa_ort_ffi
 
-Pure-Dart `dart:ffi` ONNX Runtime C API (`OrtApi` vtable) backend for [`tilawa_engine`](https://pub.dev/packages/tilawa_engine).
+Pure-Dart `dart:ffi` ONNX Runtime C API (`OrtApi` vtable) backend for [`tilawa_core`](https://pub.dev/packages/tilawa_core).
 
 Runs synchronously inside standalone `dart test`, CLI tools, desktop apps, and Dart backend servers with **zero Flutter dependency**.
 
@@ -13,7 +13,7 @@ Provide a shared `libonnxruntime` library (ONNX Runtime 1.17 – 1.29+) via `lib
 ## Usage
 
 ```dart
-import 'package:tilawa_engine/tilawa_engine.dart';
+import 'package:tilawa_core/tilawa_core.dart';
 import 'package:tilawa_ort_ffi/tilawa_ort_ffi.dart';
 
 final backend = FfiOrtSessionBackend.loadFile(

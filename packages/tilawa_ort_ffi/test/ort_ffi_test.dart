@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
-import 'package:tilawa_engine/tilawa_engine.dart';
+import 'package:tilawa_core/tilawa_core.dart';
 import 'package:tilawa_ort_ffi/tilawa_ort_ffi.dart';
 
 String? _findOrtLib() {
@@ -30,8 +30,8 @@ void main() {
       markTestSkipped('Set ORT_LIB_PATH to libonnxruntime.{so,dylib,dll} to run FFI tests');
       return;
     }
-    final manifestFile = File('../tilawa_engine/test/fixtures/tiny-v2/manifest.json');
-    final modelFile = File('../tilawa_engine/test/fixtures/tiny-v2/model.onnx');
+    final manifestFile = File('../tilawa_core/test/fixtures/tiny-v2/manifest.json');
+    final modelFile = File('../tilawa_core/test/fixtures/tiny-v2/model.onnx');
     final manifest = ModelManifest.fromJson(
       jsonDecode(manifestFile.readAsStringSync()) as Map<String, dynamic>,
     );

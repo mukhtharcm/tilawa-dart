@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:test/test.dart';
-import 'package:tilawa_engine/tilawa_engine.dart';
+import 'package:tilawa_core/tilawa_core.dart';
 
 void main() {
   test('Tracker v2 + Checker v2 match upstream golden.json across all 12 scenarios', () {

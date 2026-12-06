@@ -1,8 +1,8 @@
-# tilawa_engine
+# tilawa_core
 
 Pure-Dart port of [Tilawa](https://github.com/yazinsai/tilawa) (`@tilawa/core 2.1.0`) for real-time Quran recitation tracking and mistake checking — zero Flutter or native dependencies.
 
-> **Building a Flutter app?** Install [`tilawa_flutter`](https://pub.dev/packages/tilawa_flutter) instead (`flutter pub add tilawa_flutter`), which bundles the Flutter ONNX Runtime backend and re-exports `tilawa_engine`.
+> **Building a Flutter app?** Install [`tilawa_flutter`](https://pub.dev/packages/tilawa_flutter) instead (`flutter pub add tilawa_flutter`), which bundles the Flutter ONNX Runtime backend and re-exports `tilawa_core`.
 
 ## Features
 
@@ -15,7 +15,7 @@ Pure-Dart port of [Tilawa](https://github.com/yazinsai/tilawa) (`@tilawa/core 2.
 
 ## Usage
 
-Pair `tilawa_engine` with an `OrtSessionBackend`:
+Pair `tilawa_core` with an `OrtSessionBackend`:
 - Flutter apps: [`tilawa_flutter`](https://pub.dev/packages/tilawa_flutter) (`FlutterOrtSessionBackend`)
 - Pure-Dart CLI / server / `dart test`: [`tilawa_ort_ffi`](https://pub.dev/packages/tilawa_ort_ffi) (`FfiOrtSessionBackend`)
 

@@ -20,14 +20,14 @@ jobs:
 
       - name: Analyze all packages
         run: |
-          dart analyze packages/tilawa_engine
+          dart analyze packages/tilawa_core
           dart analyze packages/tilawa_ort_ffi
           flutter analyze packages/tilawa_flutter
 
-      - name: Test tilawa_engine
-        working-directory: packages/tilawa_engine
+      - name: Test tilawa_core
+        working-directory: packages/tilawa_core
         run: dart test
 
-      - name: Publish dry-run (tilawa_engine)
-        working-directory: packages/tilawa_engine
+      - name: Publish dry-run (tilawa_core)
+        working-directory: packages/tilawa_core
         run: dart pub publish --dry-run

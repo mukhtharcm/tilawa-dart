@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:tilawa_engine/tilawa_engine.dart';
+import 'package:tilawa_core/tilawa_core.dart';
 
-/// Pure-Dart DSP & model registry inspection using `tilawa_engine`.
+/// Pure-Dart DSP & model registry inspection using `tilawa_core`.
 void main() {
   final manifest = TilawaModelRegistry.v2LiteManifest;
   print('Model: ${manifest.id} (${manifest.frameMs} ms/frame)');

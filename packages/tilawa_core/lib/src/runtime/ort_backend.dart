@@ -26,7 +26,7 @@ abstract interface class OrtTensorHandle {
   Future<void> dispose();
 }
 
-/// Minimal ONNX Runtime session contract required by `tilawa_engine`.
+/// Minimal ONNX Runtime session contract required by `tilawa_core`.
 ///
 /// Implemented by `tilawa_ort_flutter` (mobile/web via `flutter_onnxruntime`)
 /// and `tilawa_ort_ffi` (pure-Dart `dart:ffi` for host `dart test` and CLI).

@@ -1,4 +1,4 @@
-/// Pure-Dart `dart:ffi` ONNX Runtime backend for `tilawa_engine`.
+/// Pure-Dart `dart:ffi` ONNX Runtime backend for `tilawa_core`.
 ///
 /// Binds directly to Microsoft's ABI-stable `OrtApi` C function table (slots 0..100,
 /// compatible with ONNX Runtime 1.17 through 1.29+). Runs synchronously inside
@@ -11,7 +11,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
-import 'package:tilawa_engine/tilawa_engine.dart';
+import 'package:tilawa_core/tilawa_core.dart';
 
 const int _ortApiVersion = 17;
 const int _ortLoggingWarning = 2;

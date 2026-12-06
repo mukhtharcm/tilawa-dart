@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:tilawa_engine/tilawa_engine.dart';
+import 'package:tilawa_core/tilawa_core.dart';
 import 'package:tilawa_ort_ffi/tilawa_ort_ffi.dart';
 
 /// Pure-Dart CLI example decoding a 16 kHz mono WAV file via `dart:ffi`.

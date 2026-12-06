@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
-import 'package:tilawa_engine/tilawa_engine.dart';
+import 'package:tilawa_core/tilawa_core.dart';
 
 void main() {
   test('Fbank & SnrEstimator match @tilawa/core 2.1.0 Node oracle within 1e-5', () {

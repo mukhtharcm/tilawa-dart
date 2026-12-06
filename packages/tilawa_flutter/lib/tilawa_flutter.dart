@@ -1,7 +1,7 @@
 /// On-device Quran recitation tracking and mistake checking for Flutter,
-/// powered by `tilawa_engine` and `flutter_onnxruntime`.
+/// powered by `tilawa_core` and `flutter_onnxruntime`.
 ///
-/// Re-exports `package:tilawa_engine/tilawa_engine.dart` so Flutter apps only
+/// Re-exports `package:tilawa_core/tilawa_core.dart` so Flutter apps only
 /// need a single dependency (`tilawa_flutter`) and a single import.
 ///
 /// Keeps all 74 Zipformer encoder state tensors resident in native memory via
@@ -11,9 +11,9 @@ library;
 import 'dart:typed_data';
 
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
-import 'package:tilawa_engine/tilawa_engine.dart';
+import 'package:tilawa_core/tilawa_core.dart';
 
-export 'package:tilawa_engine/tilawa_engine.dart';
+export 'package:tilawa_core/tilawa_core.dart';
 
 class _FlutterOrtTensorHandle implements OrtTensorHandle {
   final OrtValue _value;

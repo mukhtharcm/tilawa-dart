@@ -5,7 +5,7 @@ class TilawaCredits {
   /// Complete attribution for Tilawa v2 (`tilawa-v2-lite/full-c16-l128-int8@1`),
   /// derived from `@tilawa/core` 2.1.0 `NOTICE.md` and `docs/model-card.md` (incl. 4 Dec 2026 note).
   static const String v2Attribution =
-      'Recitation engine: tilawa_engine (MIT), a pure-Dart port of @tilawa/core '
+      'Recitation engine: tilawa_core (MIT), a pure-Dart port of @tilawa/core '
       '(github.com/yazinsai/tilawa, MIT).\n\n'
       'Recitation model: Tilawa v2 (tilawa-v2-lite-c16-l128-int8 / tilawa-v2-full-c16-l128-int8), '
       'Tilawa (tilawa.dev, github.com/yazinsai/tilawa), licensed CC BY 4.0.\n'

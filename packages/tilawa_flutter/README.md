@@ -2,7 +2,7 @@
 
 On-device, real-time Quran recitation tracking and mistake checking for **Flutter** — powered by [Tilawa v2](https://github.com/yazinsai/tilawa) (`@tilawa/core 2.1.0`) and ONNX Runtime.
 
-Re-exports `tilawa_engine` completely, so Flutter apps only need **one dependency** and **one import**.
+Re-exports `tilawa_core` completely, so Flutter apps only need **one dependency** and **one import**.
 
 ## Installation
 
