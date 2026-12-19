@@ -1,3 +1,9 @@
+## 0.1.3
+
+* This port is no longer maintained. For Flutter apps, see the official
+  [`tilawa_sdk`](https://pub.dev/packages/tilawa_sdk). Its API differs from this port.
+* Documentation and package metadata only. No runtime changes.
+
 ## 0.1.2
 
 * Added `analysis_options.yaml` (`package:lints/recommended.yaml`) and resolved all static analysis lints.

@@ -1,3 +1,9 @@
+## 0.1.4
+
+* This port is no longer maintained. For Flutter apps, see the official
+  [`tilawa_sdk`](https://pub.dev/packages/tilawa_sdk). Its API differs from this port.
+* Documentation and package metadata only. No runtime changes.
+
 ## 0.1.3
 
 * Added `CheckerEvent.expectedWord` exposing the human-readable Uthmani Arabic word(s) from `ref-v3.json` alongside raw phonemes in `expected` (preserving 100% golden JSON parity).

@@ -1,5 +1,16 @@
 # tilawa_ort_ffi
 
+**This community port is no longer maintained.** For new Flutter apps, use
+[**`tilawa_sdk`**](https://pub.dev/packages/tilawa_sdk), the official Flutter plugin from the [Tilawa team](https://github.com/yazinsai/tilawa).
+
+The official plugin requires Flutter. Pure Dart CLI and server projects cannot
+use it directly. See the [upstream SDKs](https://github.com/yazinsai/tilawa#install)
+for other integration options.
+
+---
+
+## Reference for existing users
+
 [![pub package](https://img.shields.io/pub/v/tilawa_ort_ffi.svg)](https://pub.dev/packages/tilawa_ort_ffi)
 [![CI](https://github.com/mukhtharcm/tilawa-dart/actions/workflows/ci.yml/badge.svg)](https://github.com/mukhtharcm/tilawa-dart/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -7,8 +18,6 @@
 Pure-Dart `dart:ffi` ONNX Runtime C API (`OrtApi` vtable) backend for [`tilawa_core`](https://pub.dev/packages/tilawa_core) (an unofficial Dart port of [Tilawa](https://tilawa.dev) by [Yazin Alirhayim](https://github.com/yazinsai/tilawa)).
 
 Runs synchronously inside standalone `dart test`, CLI tools, desktop apps, and Dart backend servers (e.g. server-side recitation validation) with **zero Flutter dependency**.
-
-> **Building a Flutter app?** Use [`tilawa_flutter`](https://pub.dev/packages/tilawa_flutter) (`flutter pub add tilawa_flutter`) instead, which bundles native ONNX Runtime binaries via `flutter_onnxruntime`.
 
 ## Requirements
 

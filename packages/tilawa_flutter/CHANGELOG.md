@@ -1,3 +1,9 @@
+## 0.2.3
+
+* This port is no longer maintained. For Flutter apps, see the official
+  [`tilawa_sdk`](https://pub.dev/packages/tilawa_sdk). Its API differs from this port.
+* Documentation and package metadata only. No runtime changes.
+
 ## 0.2.2
 
 * Added `TilawaMistakeUpdate.expectedWord` (human-readable Uthmani Arabic word(s) from `ref-v3.json`) and updated `example/lib/main.dart` to display Arabic words instead of raw phoneme tokens.

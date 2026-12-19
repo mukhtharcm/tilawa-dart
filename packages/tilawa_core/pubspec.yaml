@@ -1,6 +1,6 @@
 name: tilawa_core
-description: Pure-Dart port of the Tilawa v2 on-device Quran recitation engine (fbank, streaming multi-head listener, tracker, checker, and model store).
-version: 0.1.3
+description: Unmaintained Pure Dart port of Tilawa v2 for Quran recitation tracking. For Flutter, use the official tilawa_sdk package.
+version: 0.1.4
 repository: https://github.com/mukhtharcm/tilawa-dart/tree/main/packages/tilawa_core
 issue_tracker: https://github.com/mukhtharcm/tilawa-dart/issues
 topics:

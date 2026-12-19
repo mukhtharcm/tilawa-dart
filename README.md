@@ -1,5 +1,21 @@
 # tilawa-dart
 
+**This community port is no longer maintained.** For new Flutter apps, use
+[**`tilawa_sdk`**](https://pub.dev/packages/tilawa_sdk), the official Flutter plugin from the [Tilawa team](https://github.com/yazinsai/tilawa).
+
+```sh
+flutter pub add tilawa_sdk
+```
+
+**Already using this port?** Existing versions remain available. Migration
+requires changes to session setup and event handling. Review the
+[official setup guide](https://pub.dev/packages/tilawa_sdk#install) first,
+especially the Swift Package Manager requirement on iOS.
+
+---
+
+## Reference for existing users
+
 [![CI](https://github.com/mukhtharcm/tilawa-dart/actions/workflows/ci.yml/badge.svg)](https://github.com/mukhtharcm/tilawa-dart/actions/workflows/ci.yml)
 [![pub package](https://img.shields.io/pub/v/tilawa_flutter.svg?label=tilawa_flutter)](https://pub.dev/packages/tilawa_flutter)
 [![pub package](https://img.shields.io/pub/v/tilawa_core.svg?label=tilawa_core)](https://pub.dev/packages/tilawa_core)
@@ -14,11 +30,7 @@ MIT-licensed Dart & Flutter port of **[Tilawa](https://tilawa.dev)** (`@tilawa/c
 - **Modular & zero lock-in** — bring your own microphone package (`record`, `flutter_sound`, etc.) and UI.
 - **Built-in background isolate helper (`TilawaWorker`)** — keeps UI rendering smooth at 60/120 fps.
 
-## Quick Start (Flutter — 1 package)
-
-```bash
-flutter pub add tilawa_flutter
-```
+## Legacy Flutter example
 
 `tilawa_flutter` re-exports everything from `tilawa_core` plus `FlutterOrtSessionBackend` and `TilawaWorker`:
 

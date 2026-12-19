@@ -1,5 +1,21 @@
 # tilawa_flutter
 
+**This community port is no longer maintained.** For new Flutter apps, use
+[**`tilawa_sdk`**](https://pub.dev/packages/tilawa_sdk), the official Flutter plugin from the [Tilawa team](https://github.com/yazinsai/tilawa).
+
+```sh
+flutter pub add tilawa_sdk
+```
+
+**Already using this port?** Existing versions remain available. Migration
+requires changes to session setup and event handling. Review the
+[official setup guide](https://pub.dev/packages/tilawa_sdk#install) first,
+especially the Swift Package Manager requirement on iOS.
+
+---
+
+## Reference for existing users
+
 [![pub package](https://img.shields.io/pub/v/tilawa_flutter.svg)](https://pub.dev/packages/tilawa_flutter)
 [![CI](https://github.com/mukhtharcm/tilawa-dart/actions/workflows/ci.yml/badge.svg)](https://github.com/mukhtharcm/tilawa-dart/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -19,13 +35,7 @@ Re-exports [`tilawa_core`](https://pub.dev/packages/tilawa_core) completely, so 
 - **Bring your own mic & UI:** no forced dependency on a specific audio recorder or Mushaf renderer.
 - **12/12 upstream `@tilawa/core 2.1.0` golden parity** verified against the Node reference engine.
 
-## Installation
-
-```bash
-flutter pub add tilawa_flutter
-```
-
-## Quick Start (Recommended: `TilawaWorker`)
+## Legacy Flutter example
 
 ```dart
 import 'package:tilawa_flutter/tilawa_flutter.dart';
